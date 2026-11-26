@@ -2,7 +2,12 @@ import PropTypes from 'prop-types';
 import type { PropsWithChildren } from 'react';
 import React from 'react';
 
-import { createBrowserHistory } from 'history';
+import type {
+  LocationDescriptor,
+  LocationDescriptorObject,
+  Path,
+} from 'history';
+import { createBrowserHistory, parsePath } from 'history';
 import type { RouteComponentProps } from 'react-router';
 import { Router as OriginalRouter, withRouter } from 'react-router';
 
@@ -13,34 +18,64 @@ interface MastodonLocationState {
   mastodonModalKey?: string;
 }
 
-const browserHistory = createBrowserHistory<
-  MastodonLocationState | undefined
->();
+type LocationState = MastodonLocationState | null | undefined;
+
+type HistoryPath = Path | LocationDescriptor<LocationState>;
+
+const browserHistory = createBrowserHistory<LocationState>();
 const originalPush = browserHistory.push.bind(browserHistory);
 const originalReplace = browserHistory.replace.bind(browserHistory);
 
-browserHistory.push = (path: string, state?: MastodonLocationState) => {
-  state = state ?? {};
-  state.fromMastodon = true;
+// React Router 5 passes location objects (e.g. from `<Redirect>`) as well as
+// plain paths, so accept both.
+function normalizePath(
+  path: HistoryPath,
+  state?: LocationState,
+): LocationDescriptorObject<LocationState> {
+  let location: LocationDescriptorObject<LocationState>;
 
-  if (layoutFromWindow() === 'multi-column' && !path.startsWith('/deck')) {
-    originalPush(`/deck${path}`, state);
+  if (typeof path === 'string') {
+    const { pathname, search, hash } = parsePath(path);
+    location = { pathname, search, hash };
   } else {
-    originalPush(path, state);
+    location = { ...path };
   }
+
+  if (location.state === undefined && state !== undefined) {
+    location.state = state;
+  }
+
+  if (
+    layoutFromWindow() === 'multi-column' &&
+    location.pathname &&
+    !location.pathname.startsWith('/deck')
+  ) {
+    location.pathname = `/deck${location.pathname}`;
+  }
+
+  return location;
+}
+
+browserHistory.push = (path: HistoryPath, state?: MastodonLocationState) => {
+  const location = normalizePath(path, state);
+
+  location.state = location.state ?? {};
+  location.state.fromMastodon = true;
+
+  originalPush(location);
 };
 
-browserHistory.replace = (path: string, state?: MastodonLocationState) => {
+browserHistory.replace = (path: HistoryPath, state?: MastodonLocationState) => {
+  const location = normalizePath(path, state);
+
+  if (!location.pathname) return;
+
   if (browserHistory.location.state?.fromMastodon) {
-    state = state ?? {};
-    state.fromMastodon = true;
+    location.state = location.state ?? {};
+    location.state.fromMastodon = true;
   }
 
-  if (layoutFromWindow() === 'multi-column' && !path.startsWith('/deck')) {
-    originalReplace(`/deck${path}`, state);
-  } else {
-    originalReplace(path, state);
-  }
+  originalReplace(location);
 };
 
 // React Router 5 dropped the legacy `router` context of React Router 4, but
