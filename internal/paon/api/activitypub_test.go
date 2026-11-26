@@ -42,7 +42,7 @@ func TestNodeInfoHonorsSingleUserMode(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/nodeinfo/2.0", nil)
 	rec := httptest.NewRecorder()
 	c := echo.NewContext(req, rec, e)
-	s := &Server{cfg: config.Config{SingleUserMode: true}}
+	s := &Server{cfg: config.Config{SingleUserMode: true, Version: "7.1.0", MastodonVersion: "4.3.23"}}
 
 	if err := s.nodeInfo(c); err != nil {
 		t.Fatal(err)
@@ -54,8 +54,10 @@ func TestNodeInfoHonorsSingleUserMode(t *testing.T) {
 	if out["openRegistrations"] != false {
 		t.Fatalf("openRegistrations = %#v", out["openRegistrations"])
 	}
+	// NodeInfo identifies the software as Paon with the Paon version, not the
+	// Mastodon version it is compatible with.
 	software, ok := out["software"].(map[string]any)
-	if !ok || software["name"] != "mastodon" || software["version"] != config.DefaultMastodonVersion {
+	if !ok || len(software) != 2 || software["name"] != "paon" || software["version"] != "7.1.0" {
 		t.Fatalf("software = %#v", out["software"])
 	}
 	usage, ok := out["usage"].(map[string]any)

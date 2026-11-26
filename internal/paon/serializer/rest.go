@@ -1106,7 +1106,7 @@ type Instance struct {
 	Domain           string              `json:"domain"`
 	Title            string              `json:"title"`
 	Version          string              `json:"version"`
-	ActualVersion    string              `json:"-"`
+	ActualVersion    string              `json:"actual_version"`
 	SourceURL        string              `json:"source_url"`
 	Description      string              `json:"description"`
 	Usage            map[string]any      `json:"usage,omitempty"`
@@ -1115,7 +1115,7 @@ type Instance struct {
 	Languages        []string            `json:"languages"`
 	Configuration    map[string]any      `json:"configuration"`
 	Registrations    map[string]any      `json:"registrations"`
-	FeatureQuote     bool                `json:"-"`
+	FeatureQuote     bool                `json:"feature_quote"`
 	Contact          map[string]any      `json:"contact"`
 	Rules            []any               `json:"rules"`
 	APIVersions      map[string]int      `json:"api_versions,omitempty"`
@@ -2099,7 +2099,11 @@ func instanceVersion(cfg config.Config) string {
 	if mastodonVersion == "" {
 		mastodonVersion = config.DefaultMastodonVersion
 	}
-	return mastodonVersion
+	paonVersion := strings.TrimSpace(cfg.Version)
+	if paonVersion == "" {
+		paonVersion = config.DefaultVersion
+	}
+	return mastodonVersion + " (compatible; Paon/" + paonVersion + ")"
 }
 
 func optionalStringAny(value string) any {
