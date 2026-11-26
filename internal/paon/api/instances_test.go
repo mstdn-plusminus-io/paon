@@ -182,6 +182,84 @@ func TestInstanceV1IncludesLegacyRegistrationKeys(t *testing.T) {
 	}
 }
 
+// Paon clients recognize the server and unlock Paon-only features through
+// these fields, so both instance endpoints must keep serving them.
+func TestInstanceEndpointsExposePaonIdentification(t *testing.T) {
+	handlers := map[string]func(*Server, *echo.Context) error{
+		"/api/v1/instance": (*Server).instanceV1,
+		"/api/v2/instance": (*Server).instanceV2,
+	}
+	for path, handler := range handlers {
+		e := echo.New()
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		rec := httptest.NewRecorder()
+		c := echo.NewContext(req, rec, e)
+		s := &Server{cfg: config.Config{
+			LocalDomain:     "example.test",
+			WebDomain:       "example.test",
+			Scheme:          "https",
+			Version:         "7.4.0",
+			MastodonVersion: "4.6.6",
+		}}
+
+		if err := handler(s, c); err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: status = %d, body = %s", path, rec.Code, rec.Body.String())
+		}
+		var out map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		if out["version"] != "4.6.6 (compatible; Paon/7.4.0)" {
+			t.Fatalf("%s: version = %#v", path, out["version"])
+		}
+		if out["actual_version"] != "7.4.0" {
+			t.Fatalf("%s: actual_version = %#v", path, out["actual_version"])
+		}
+	}
+}
+
+func TestRoutedPaonIdentificationEndpoints(t *testing.T) {
+	s, err := NewServer(config.Config{
+		Title:           "Paon",
+		LocalDomain:     "example.test",
+		WebDomain:       "example.test",
+		Scheme:          "https",
+		Version:         "7.4.0",
+		MastodonVersion: "4.6.6",
+	}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) map[string]any {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, "https://example.test"+path, nil)
+		rec := httptest.NewRecorder()
+		s.echo.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: status = %d, body = %s", path, rec.Code, rec.Body.String())
+		}
+		var out map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+			t.Fatalf("%s: %v", path, err)
+		}
+		return out
+	}
+
+	for _, path := range []string{"/api/v1/instance", "/api/v2/instance"} {
+		out := get(path)
+		if out["version"] != "4.6.6 (compatible; Paon/7.4.0)" || out["actual_version"] != "7.4.0" {
+			t.Fatalf("%s: version = %#v, actual_version = %#v", path, out["version"], out["actual_version"])
+		}
+	}
+	software, ok := get("/nodeinfo/2.0")["software"].(map[string]any)
+	if !ok || software["name"] != "paon" || software["version"] != "7.4.0" {
+		t.Fatalf("/nodeinfo/2.0: software = %#v", software)
+	}
+}
+
 func TestInstanceV1InvitesEnabledUsesEveryoneRolePermission(t *testing.T) {
 	enabled, err := (&Server{}).instanceInvitesEnabled()
 	if err != nil {

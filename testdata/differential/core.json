@@ -50,7 +50,11 @@
         "Content-Type",
         "Cache-Control",
         "Access-Control-Allow-Origin"
-      ]
+      ],
+      "json_replacements": {
+        "/software/name": "{{PAON_SOFTWARE_NAME}}",
+        "/software/version": "{{PAON_SOFTWARE_VERSION}}"
+      }
     },
     {
       "id": "REST-INSTANCE-001",
@@ -59,8 +63,10 @@
       "path": "/api/v1/instance",
       "compare_headers": ["Content-Type", "Cache-Control"],
       "json_replacements": {
+        "/version": "{{PAON_INSTANCE_VERSION}}",
         "/thumbnail": "{{PAON_UI_ASSET}}"
-      }
+      },
+      "go_only_json_pointers": ["/actual_version"]
     },
     {
       "id": "REST-INSTANCE-V2-001",
@@ -69,6 +75,7 @@
       "path": "/api/v2/instance",
       "compare_headers": ["Content-Type", "Cache-Control"],
       "json_replacements": {
+        "/version": "{{PAON_INSTANCE_VERSION}}",
         "/thumbnail/url": "{{PAON_UI_ASSET}}",
         "/icon/0/src": "{{PAON_UI_ASSET}}",
         "/icon/1/src": "{{PAON_UI_ASSET}}",
@@ -79,7 +86,8 @@
         "/icon/6/src": "{{PAON_UI_ASSET}}",
         "/icon/7/src": "{{PAON_UI_ASSET}}",
         "/icon/8/src": "{{PAON_UI_ASSET}}"
-      }
+      },
+      "go_only_json_pointers": ["/actual_version"]
     },
     {
       "id": "REST-BATCH-ACCOUNTS-EMPTY-001",
