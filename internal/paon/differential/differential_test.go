@@ -191,6 +191,7 @@ func TestCoreManifestCoversMastodon43PublicAndAuthContracts(t *testing.T) {
 		"DISC-HOSTMETA-JRD-001":           false,
 		"DISC-OAUTH-METADATA-001":         false,
 		"DISC-NODEINFO-20-001":            false,
+		"REST-INSTANCE-001":               false,
 		"REST-INSTANCE-V2-001":            false,
 		"REST-BATCH-ACCOUNTS-EMPTY-001":   false,
 		"REST-BATCH-STATUSES-EMPTY-001":   false,
@@ -199,12 +200,35 @@ func TestCoreManifestCoversMastodon43PublicAndAuthContracts(t *testing.T) {
 		"AUTH-ANNUAL-REPORTS-001":         false,
 		"OAUTH-REVOKE-CORS-001":           false,
 	}
+	// Paon identifies itself through these fields, which upstream Mastodon
+	// either lacks or fills with its own software name and version.
+	wantGoOnlyPointers := map[string]string{
+		"REST-INSTANCE-001":    "/actual_version",
+		"REST-INSTANCE-V2-001": "/actual_version",
+	}
+	wantPaonReplacements := map[string][]string{
+		"DISC-NODEINFO-20-001": {"/software/name", "/software/version"},
+		"REST-INSTANCE-001":    {"/version"},
+		"REST-INSTANCE-V2-001": {"/version"},
+	}
 	for _, item := range manifest.Cases {
 		if _, exists := want[item.ID]; exists {
 			want[item.ID] = true
 		}
 		if item.CompareBody != nil && !*item.CompareBody && item.ID != "AUTH-SIGNIN-001" {
 			t.Errorf("only the Paon-owned sign-in UI may skip Rails body equality, got %s", item.ID)
+		}
+		wantPointers, allowed := wantGoOnlyPointers[item.ID]
+		if len(item.GoOnlyJSONPointers) > 0 && !allowed {
+			t.Errorf("core case %s has an undeclared Go-only JSON exception", item.ID)
+		}
+		if allowed && strings.Join(item.GoOnlyJSONPointers, ",") != wantPointers {
+			t.Errorf("core case %s Go-only JSON pointers = %#v, want %q", item.ID, item.GoOnlyJSONPointers, wantPointers)
+		}
+		for _, pointer := range wantPaonReplacements[item.ID] {
+			if _, declared := item.JSONReplacements[pointer]; !declared {
+				t.Errorf("core case %s does not normalize the Paon identification at %s", item.ID, pointer)
+			}
 		}
 	}
 	for id, found := range want {

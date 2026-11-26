@@ -53,8 +53,8 @@ func (s *Server) nodeInfoVersion(c *echo.Context, version string) error {
 	return c.JSON(http.StatusOK, map[string]any{
 		"version": version,
 		"software": map[string]string{
-			"name":    "mastodon",
-			"version": firstNonEmptyString(strings.TrimSpace(s.cfg.MastodonVersion), config.DefaultMastodonVersion),
+			"name":    "paon",
+			"version": s.cfg.Version,
 		},
 		"protocols": []string{"activitypub"},
 		"services": map[string]any{

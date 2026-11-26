@@ -4156,6 +4156,7 @@ func (s *Server) instanceV1(c *echo.Context) error {
 		"description":       metadata.Description,
 		"email":             metadata.ContactEmail,
 		"version":           instance.Version,
+		"actual_version":    instance.ActualVersion,
 		"urls":              map[string]string{"streaming_api": s.cfg.StreamingBaseURL()},
 		"stats":             s.instanceV1Stats(),
 		"thumbnail":         serializer.InstanceV1ThumbnailFromSiteUpload(s.cfg, metadata.Thumbnail, metadata.PreviewImageURL),
