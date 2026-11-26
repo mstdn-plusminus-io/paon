@@ -1081,7 +1081,7 @@ func TestInstanceFromConfigMarksTranslationDisabled(t *testing.T) {
 	}
 }
 
-func TestInstanceFromConfigUsesMastodonCompatibleVersionAndRetainsPaonVersionInternally(t *testing.T) {
+func TestInstanceFromConfigUsesRailsPaonVersionShape(t *testing.T) {
 	cfg := config.Config{
 		LocalDomain:     "example.test",
 		WebDomain:       "example.test",
@@ -1090,7 +1090,7 @@ func TestInstanceFromConfigUsesMastodonCompatibleVersionAndRetainsPaonVersionInt
 		MastodonVersion: "4.2.27",
 	}
 	out := InstanceFromConfig(cfg, nil)
-	if out.Version != "4.2.27" {
+	if out.Version != "4.2.27 (compatible; Paon/6.0.2+nightly)" {
 		t.Fatalf("version = %q", out.Version)
 	}
 	if out.ActualVersion != "6.0.2+nightly" {
@@ -1100,6 +1100,53 @@ func TestInstanceFromConfigUsesMastodonCompatibleVersionAndRetainsPaonVersionInt
 	initial := InitialStateFromConfig(cfg, nil, "")
 	if initial.Meta["version"] != out.Version || initial.Meta["actual_version"] != out.ActualVersion {
 		t.Fatalf("initial state versions = %#v/%#v", initial.Meta["version"], initial.Meta["actual_version"])
+	}
+}
+
+// Paon clients recognize the server and unlock Paon-only features through
+// these fields, so they must stay in the serialized instance.
+func TestInstanceJSONExposesPaonIdentification(t *testing.T) {
+	for _, quoteEnabled := range []bool{true, false} {
+		cfg := config.Config{
+			LocalDomain:     "example.test",
+			WebDomain:       "example.test",
+			Scheme:          "https",
+			Version:         "7.1.0",
+			MastodonVersion: "4.3.23",
+			DynamoDBEnabled: quoteEnabled,
+		}
+		body, err := json.Marshal(InstanceFromConfig(cfg, nil))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out map[string]any
+		if err := json.Unmarshal(body, &out); err != nil {
+			t.Fatal(err)
+		}
+		if out["version"] != "4.3.23 (compatible; Paon/7.1.0)" {
+			t.Fatalf("version = %#v", out["version"])
+		}
+		if out["actual_version"] != "7.1.0" {
+			t.Fatalf("actual_version = %#v", out["actual_version"])
+		}
+		if got, ok := out["feature_quote"]; !ok || got != quoteEnabled {
+			t.Fatalf("feature_quote = %#v (present %v), want %v", got, ok, quoteEnabled)
+		}
+		apiVersions, ok := out["api_versions"].(map[string]any)
+		if !ok || apiVersions["mastodon"] != float64(2) {
+			t.Fatalf("api_versions = %#v", out["api_versions"])
+		}
+		if icon, ok := out["icon"].([]any); !ok || len(icon) == 0 {
+			t.Fatalf("icon = %#v", out["icon"])
+		}
+	}
+}
+
+func TestInstanceVersionFallsBackToConfigDefaults(t *testing.T) {
+	out := InstanceFromConfig(config.Config{LocalDomain: "example.test"}, nil)
+	want := config.DefaultMastodonVersion + " (compatible; Paon/" + config.DefaultVersion + ")"
+	if out.Version != want {
+		t.Fatalf("version = %q, want %q", out.Version, want)
 	}
 }
 
