@@ -15,7 +15,6 @@ import (
 	"time"
 
 	"github.com/labstack/echo/v5"
-	"github.com/mstdn-plusminus-io/paon/internal/paon/config"
 	"github.com/mstdn-plusminus-io/paon/internal/paon/models"
 	"github.com/mstdn-plusminus-io/paon/internal/paon/serializer"
 	"github.com/mstdn-plusminus-io/paon/internal/paon/telemetry"
@@ -53,8 +52,8 @@ func (s *Server) nodeInfoVersion(c *echo.Context, version string) error {
 	return c.JSON(http.StatusOK, map[string]any{
 		"version": version,
 		"software": map[string]string{
-			"name":    "mastodon",
-			"version": firstNonEmptyString(strings.TrimSpace(s.cfg.MastodonVersion), config.DefaultMastodonVersion),
+			"name":    "paon",
+			"version": s.cfg.Version,
 		},
 		"protocols": []string{"activitypub"},
 		"services": map[string]any{

@@ -34,4 +34,6 @@ incoming quote therefore require structural equality without Go-only JSON
 exceptions; legacy DynamoDB data is available only to the explicit one-way
 administrative cutover.
 
+Paon also identifies itself to clients, which is how Paon clients find its additional features. The instance v1/v2 cases declare `/actual_version` as a Go-only field, and normalize `/version` because Paon appends `(compatible; Paon/<version>)` to the Mastodon version. The NodeInfo case normalizes `/software/name` and `/software/version` because Paon reports `paon` and its own version there. The exact values are pinned by the serializer and API tests rather than by the Rails comparison.
+
 The Rails and Go databases must be seeded from the same fixture and use controlled clocks before running stateful cases. A missing reference URL, missing route manifest, request failure, undeclared header difference, or body difference is a failure rather than a skipped test.
