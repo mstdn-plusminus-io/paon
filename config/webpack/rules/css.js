@@ -22,6 +22,13 @@ module.exports = {
       options: {
         implementation: require('sass'),
         sourceMap: true,
+        sassOptions: {
+          // Sass prepends a byte-order mark to compressed output that contains
+          // non-ASCII characters. The CSS minimizer reads that mark as part of
+          // the first rule and drops it, which removed Font Awesome's
+          // `@font-face`.
+          charset: false,
+        },
       },
     },
   ],
