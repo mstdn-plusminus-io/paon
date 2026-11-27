@@ -15,12 +15,13 @@ const defaultTypeSuffixes: Config['promiseTypeSuffixes'] = [
 ];
 
 interface LoadableAction extends UnknownAction {
-  skipLoading?: boolean;
+  skipLoading?: unknown;
 }
 
+// As at BASE, any truthy `skipLoading` skips the bar and a missing or
+// `undefined` one (e.g. the bundle actions) does not.
 const isLoadableAction = (action: unknown): action is LoadableAction =>
-  isAction(action) &&
-  (!('skipLoading' in action) || typeof action.skipLoading === 'boolean');
+  isAction(action);
 
 export const loadingBarMiddleware = (
   config: Config = {},

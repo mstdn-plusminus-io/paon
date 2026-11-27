@@ -9,7 +9,6 @@ import ImmutablePureComponent from 'react-immutable-pure-component';
 
 import { length } from 'stringz';
 
-import LockIcon from '@/material-icons/400-24px/lock.svg?react';
 import { Icon }  from 'mastodon/components/icon';
 import { encodeAme } from 'mastodon/utils/kaiwai';
 
@@ -81,9 +80,6 @@ class ComposeForm extends ImmutablePureComponent {
     singleColumn: PropTypes.bool,
     lang: PropTypes.string,
     maxChars: PropTypes.number,
-    pollOptions: ImmutablePropTypes.list,
-    maxPollOptions: PropTypes.number,
-    maxPollOptionCharacters: PropTypes.number,
     showClose: PropTypes.bool,
     onClose: PropTypes.func,
   };
@@ -91,8 +87,6 @@ class ComposeForm extends ImmutablePureComponent {
   static defaultProps = {
     autoFocus: false,
     maxChars: 5000,
-    maxPollOptions: 4,
-    maxPollOptionCharacters: 50,
   };
 
   state = {
@@ -115,17 +109,11 @@ class ComposeForm extends ImmutablePureComponent {
   };
 
   canSubmit = () => {
-    const { isSubmitting, isChangingUpload, isUploading, anyMedia, maxChars, pollOptions, maxPollOptions, maxPollOptionCharacters } = this.props;
+    const { isSubmitting, isChangingUpload, isUploading, anyMedia, maxChars } = this.props;
     const fulltext = this.getFulltextForCharacterCounting();
     const isOnlyWhitespace = fulltext.length !== 0 && fulltext.trim().length === 0;
-    const completedPollOptions = pollOptions?.filter(option => option.trim().length > 0);
-    const invalidPoll = pollOptions && (
-      completedPollOptions.size < 2 ||
-      completedPollOptions.size > maxPollOptions ||
-      completedPollOptions.some(option => length(option) > maxPollOptionCharacters)
-    );
 
-    return !(isSubmitting || isUploading || isChangingUpload || invalidPoll || length(fulltext) > maxChars || (isOnlyWhitespace && !anyMedia));
+    return !(isSubmitting || isUploading || isChangingUpload || length(fulltext) > maxChars || (isOnlyWhitespace && !anyMedia));
   }
 
   handleSubmit = (e) => {
@@ -320,7 +308,7 @@ class ComposeForm extends ImmutablePureComponent {
     if (this.props.isEditing) {
       publishText = intl.formatMessage(messages.saveChanges);
     } else if (this.props.privacy === 'private' || this.props.privacy === 'direct') {
-      publishText = <span className='compose-form__publish-private'><Icon id='lock' icon={LockIcon} /> {intl.formatMessage(messages.publish)}</span>;
+      publishText = <span className='compose-form__publish-private'><Icon id='lock' /> {intl.formatMessage(messages.publish)}</span>;
     } else {
       publishText = this.props.privacy !== 'unlisted' ? intl.formatMessage(messages.publishLoud, { publish: intl.formatMessage(messages.publish) }) : intl.formatMessage(messages.publish);
     }

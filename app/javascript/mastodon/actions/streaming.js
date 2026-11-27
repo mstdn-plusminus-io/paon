@@ -10,10 +10,9 @@ import {
   deleteAnnouncement,
 } from './announcements';
 import { updateConversations } from './conversations';
-import { fetchNotificationGroups, notificationsMerged, processNewNotificationForGroups } from './notification_groups';
 import { fetchNotificationPolicy } from './notification_policies';
 import { fetchNotificationRequests } from './notification_requests';
-import { updateNotifications, expandNotifications } from './notifications';
+import { updateNotifications, expandNotifications, reloadNotifications } from './notifications';
 import { updateStatus } from './statuses';
 import {
   updateTimeline,
@@ -102,15 +101,12 @@ export const connectTimelineStream = (timelineId, channelName, params = {}, opti
           dispatch(deleteFromTimelines(data.payload));
           break;
         case 'notification':
-          {
-            const notification = JSON.parse(String(data.payload));
-            dispatch(updateNotifications(notification, messages, locale));
-            dispatch(processNewNotificationForGroups(notification));
-          }
+          // @ts-expect-error
+          dispatch(updateNotifications(JSON.parse(data.payload), messages, locale));
           break;
         case 'notifications_merged':
           if (String(data.payload) === '1') {
-            dispatch(notificationsMerged());
+            dispatch(reloadNotifications());
             dispatch(fetchNotificationRequests());
             dispatch(fetchNotificationPolicy());
           }
@@ -144,10 +140,8 @@ const refreshHomeTimelineAndNotification = (dispatch, done) => {
   // @ts-expect-error
   dispatch(expandHomeTimeline({}, () =>
     // @ts-expect-error
-    dispatch(expandNotifications({}, () => {
-      dispatch(fetchNotificationGroups());
-      dispatch(fetchAnnouncements(done));
-    }))));
+    dispatch(expandNotifications({}, () =>
+      dispatch(fetchAnnouncements(done))))));
 };
 
 /**

@@ -31,6 +31,7 @@ export const NOTIFICATIONS_EXPAND_FAIL    = 'NOTIFICATIONS_EXPAND_FAIL';
 export const NOTIFICATIONS_FILTER_SET = 'NOTIFICATIONS_FILTER_SET';
 
 export const NOTIFICATIONS_CLEAR        = 'NOTIFICATIONS_CLEAR';
+export const NOTIFICATIONS_RELOAD       = 'NOTIFICATIONS_RELOAD';
 export const NOTIFICATIONS_SCROLL_TOP   = 'NOTIFICATIONS_SCROLL_TOP';
 export const NOTIFICATIONS_LOAD_PENDING = 'NOTIFICATIONS_LOAD_PENDING';
 
@@ -241,11 +242,19 @@ export function clearNotifications() {
     dispatch({
       type: NOTIFICATIONS_CLEAR,
     });
-    dispatch({
-      type: 'NOTIFICATION_GROUPS_CLEAR_LOCAL',
-    });
 
     api().post('/api/v1/notifications/clear');
+  };
+}
+
+// Accepted notification requests are merged into the list as notifications that
+// can be older than the ones already loaded, so the list is loaded from scratch.
+export function reloadNotifications() {
+  return dispatch => {
+    dispatch({
+      type: NOTIFICATIONS_RELOAD,
+    });
+    dispatch(expandNotifications({ forceLoad: true }));
   };
 }
 

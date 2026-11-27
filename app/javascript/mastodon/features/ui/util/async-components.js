@@ -7,7 +7,7 @@ export function Compose () {
 }
 
 export function Notifications () {
-  return import(/* webpackChunkName: "features/notifications" */'../../notifications_wrapper');
+  return import(/* webpackChunkName: "features/notifications" */'../../notifications');
 }
 
 export function NotificationRequests () {
@@ -124,10 +124,6 @@ export function MuteModal () {
 
 export function BlockModal () {
   return import(/* webpackChunkName: "modals/block_modal" */'../components/block_modal');
-}
-
-export function DomainBlockModal () {
-  return import(/* webpackChunkName: "modals/domain_block_modal" */'../components/domain_block_modal');
 }
 
 export function ReportModal () {

@@ -150,7 +150,11 @@ export const connectStream = (channelName, params, callbacks) => (dispatch, getS
   const accessToken = getAccessToken();
   const { onConnect, onReceive, onDisconnect } = callbacks(dispatch, getState);
 
-  if (!accessToken) throw new Error('Trying to connect to the streaming server but no access token is available.');
+  // Signed-out visitors can still open columns that connect to a stream
+  // (e.g. /conversations, /lists/:id); skip the connection instead of throwing.
+  if (!accessToken) {
+    return () => {};
+  }
 
   // If we cannot use a websockets connection, we must fall back
   // to using individual connections for each channel

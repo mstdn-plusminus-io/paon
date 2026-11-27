@@ -6,13 +6,13 @@ import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
 import { Helmet } from 'react-helmet';
 
+import { fetchNotificationPolicy } from 'mastodon/actions/notification_policies';
 import {
   acceptNotificationRequests,
   dismissNotificationRequests,
   expandNotificationRequests,
   fetchNotificationRequests,
 } from 'mastodon/actions/notification_requests';
-import { changeSetting } from 'mastodon/actions/settings';
 import Column from 'mastodon/components/column';
 import ColumnHeader from 'mastodon/components/column_header';
 import ScrollableList from 'mastodon/components/scrollable_list';
@@ -54,17 +54,12 @@ export const NotificationRequests: React.FC<{ multiColumn?: boolean }> = ({
   const requests = requestState.items;
   const isLoading = requestState.isLoading;
   const hasMore = Boolean(requestState.next);
-  const minimized = useAppSelector(
-    (state) =>
-      (state.getIn(['settings', 'notifications', 'minimizeFilteredBanner']) as
-        | boolean
-        | undefined) ?? false,
-  );
   const [selectionMode, setSelectionMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
 
   useEffect(() => {
     void dispatch(fetchNotificationRequests());
+    void dispatch(fetchNotificationPolicy());
   }, [dispatch]);
 
   const toggle = useCallback((id: string) => {
@@ -107,32 +102,10 @@ export const NotificationRequests: React.FC<{ multiColumn?: boolean }> = ({
   const headerContent = useMemo(
     () => (
       <div className='column-settings'>
-        <div className='column-settings__row'>
-          <label className='setting-toggle'>
-            <input
-              type='checkbox'
-              checked={minimized}
-              onChange={(event) => {
-                dispatch(
-                  changeSetting(
-                    ['notifications', 'minimizeFilteredBanner'],
-                    event.target.checked,
-                  ),
-                );
-              }}
-            />
-            <span>
-              <FormattedMessage
-                id='notification_requests.minimize_banner'
-                defaultMessage='Minimize filtered notifications banner'
-              />
-            </span>
-          </label>
-        </div>
         <PolicyControls />
       </div>
     ),
-    [dispatch, minimized],
+    [],
   );
 
   return (

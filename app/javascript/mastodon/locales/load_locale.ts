@@ -29,12 +29,14 @@ export async function loadLocale() {
         ? localeModule.default
         : localeModule;
     for (const [key, message] of Object.entries(messages)) {
+      // Keep this replacement order: it is the order the fork has always used,
+      // and the rendered wording (e.g. about.disclaimer) depends on it.
       messages[key] = message
-        .replaceAll(/mastodon ggmbh/gi, 'Team plusminus')
-        .replaceAll(/mastodon gmbh/gi, 'Team plusminus')
         .replaceAll('Mastodon', 'Paon')
         .replaceAll('mastodon', 'paon')
-        .replaceAll('マストドン', 'ぱおん');
+        .replaceAll('マストドン', 'ぱおん')
+        .replaceAll(/mastodon gmbh/gi, 'Team plusminus')
+        .replaceAll(/mastodon ggmbh/gi, 'Team plusminus');
     }
 
     setLocale({ messages, locale });

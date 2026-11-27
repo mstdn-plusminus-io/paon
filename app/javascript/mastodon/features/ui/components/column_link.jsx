@@ -1,14 +1,22 @@
 import PropTypes from 'prop-types';
 
 import classNames from 'classnames';
-import { NavLink } from 'react-router-dom';
+import { useHistory, useLocation } from 'react-router-dom';
 
 import { Icon }  from 'mastodon/components/icon';
+import { NavLink } from 'mastodon/components/router';
 
 const ColumnLink = ({ icon, text, to, href, method, badge, transparent, ...other }) => {
+  const history = useHistory();
+  useLocation(); // re-render on navigation, like the RR4 Link did
   const className = classNames('column-link', { 'column-link--transparent': transparent });
   const badgeElement = typeof badge !== 'undefined' ? <span className='column-link__badge'>{badge}</span> : null;
   const iconElement = typeof icon === 'string' ? <Icon id={icon} fixedWidth className='column-link__icon' /> : icon;
+
+  // React Router 4 resolved `#` against the real location, while React
+  // Router 5 resolves it against the route context, which lacks `/deck`
+  // inside deck columns.
+  const linkTo = to === '#' ? { pathname: history.location.pathname } : to;
 
   if (href) {
     return (
@@ -20,7 +28,7 @@ const ColumnLink = ({ icon, text, to, href, method, badge, transparent, ...other
     );
   } else {
     return (
-      <NavLink to={to} className={className} title={text} {...other}>
+      <NavLink to={linkTo} className={className} title={text} {...other}>
         {iconElement}
         <span>{text}</span>
         {badgeElement}

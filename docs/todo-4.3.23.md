@@ -638,7 +638,7 @@ upstream 4.3 の Web UI は icon の全置換、compose/notification/modal/CW/me
 - [ ] `system` theme を追加し logged-out default とする。OS light/dark change を追従し、user の明示 theme を優先する。
 - [ ] hover card disable setting、follow notification grouping、volume persistence 等の 4.3 preference/meta/initial state を追加する。
 - [ ] unfollow confirmation off settingを廃止し、常に confirmation を出す。既存 user setting の残値は無害に扱う。
-- [ ] Web UI は home marker の自動更新を送らない。notification marker は維持し、他 client の home marker を上書きしない。
+- [ ] Web UI は移植前（`461e40da0`）どおり home marker も自動更新する。`POST /api/v1/markers` に `home.last_read_id`（inline follow suggestions のプレースホルダーと gap を除いた先頭の投稿 ID）と `notifications.last_read_id` の両方を送る。
 
 ### FE43-09: follow suggestions、hover/profile、onboarding
 

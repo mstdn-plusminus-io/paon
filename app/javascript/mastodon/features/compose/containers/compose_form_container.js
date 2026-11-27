@@ -31,9 +31,6 @@ const mapStateToProps = state => ({
   isInReply: state.getIn(['compose', 'in_reply_to']) !== null,
   lang: state.getIn(['compose', 'language']),
   maxChars: state.getIn(['compose', 'max_characters']),
-  pollOptions: state.getIn(['compose', 'poll', 'options']),
-  maxPollOptions: state.getIn(['compose', 'max_poll_options']),
-  maxPollOptionCharacters: state.getIn(['compose', 'max_poll_option_characters']),
 });
 
 let cachedKeywordVisibilities = null;

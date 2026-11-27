@@ -8,14 +8,14 @@ const defaultFailSuffix = 'FAIL';
 
 interface ErrorAction extends UnknownAction {
   error?: unknown;
-  skipAlert?: boolean;
+  skipAlert?: unknown;
   skipNotFound?: boolean;
 }
 
+// As at BASE, any truthy `skipAlert` suppresses the alert and a missing or
+// `undefined` one does not.
 const isErrorAction = (action: unknown): action is ErrorAction =>
-  isAction(action) &&
-  (!('skipAlert' in action) || typeof action.skipAlert === 'boolean') &&
-  (!('skipNotFound' in action) || typeof action.skipNotFound === 'boolean');
+  isAction(action);
 
 export const errorsMiddleware: Middleware<object, RootState> =
   ({ dispatch }) =>

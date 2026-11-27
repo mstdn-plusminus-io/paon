@@ -35,6 +35,10 @@ const messages = defineMessages({
   openedInClassicInterface: { id: 'navigation_bar.opened_in_classic_interface', defaultMessage: 'Posts, accounts, and other specific pages are opened by default in the classic web interface.' },
 });
 
+// React Router 5 resolves `to='#'` to the current location, so the link would
+// always be active without this.
+const neverActive = () => false;
+
 class NavigationPanel extends Component {
 
   static contextTypes = {
@@ -127,7 +131,7 @@ class NavigationPanel extends Component {
             <hr />
 
             <ColumnLink transparent href='/settings/preferences' icon='cog' text={intl.formatMessage(messages.preferences)} />
-            <ColumnLink transparent to='#' icon='puzzle-piece' text={'Paon設定'} onClick={this.openPaonSettings} />
+            <ColumnLink transparent to='#' isActive={neverActive} icon='puzzle-piece' text={'Paon設定'} onClick={this.openPaonSettings} />
           </>
         )}
 

@@ -2,10 +2,10 @@ import PropTypes from 'prop-types';
 
 import { FormattedMessage } from 'react-intl';
 
-import { NavLink } from 'react-router-dom';
-
 import ImmutablePropTypes from 'react-immutable-proptypes';
 import ImmutablePureComponent from 'react-immutable-pure-component';
+
+import { NavLink } from 'mastodon/components/router';
 
 import InnerHeader from '../../account/components/header';
 
@@ -77,7 +77,7 @@ export default class Header extends ImmutablePureComponent {
 
     if (!domain) return;
 
-    this.props.onBlockDomain(this.props.account);
+    this.props.onBlockDomain(domain);
   };
 
   handleUnblockDomain = () => {

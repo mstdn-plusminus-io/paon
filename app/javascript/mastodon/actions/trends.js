@@ -1,6 +1,6 @@
 import api, { getLinks } from '../api';
 
-import { importFetchedStatuses, importFetchedAccounts } from './importer';
+import { importFetchedStatuses } from './importer';
 
 export const TRENDS_TAGS_FETCH_REQUEST = 'TRENDS_TAGS_FETCH_REQUEST';
 export const TRENDS_TAGS_FETCH_SUCCESS = 'TRENDS_TAGS_FETCH_SUCCESS';
@@ -49,13 +49,8 @@ export const fetchTrendingLinks = () => (dispatch) => {
   dispatch(fetchTrendingLinksRequest());
 
   api()
-    .get('/api/v1/trends/links', { params: { limit: 20 } })
-    .then(({ data }) => {
-      const authorAccounts = data.flatMap(link => (link.authors || []).map(author => author.account)).filter(Boolean);
-
-      dispatch(importFetchedAccounts(authorAccounts));
-      dispatch(fetchTrendingLinksSuccess(data));
-    })
+    .get('/api/v1/trends/links')
+    .then(({ data }) => dispatch(fetchTrendingLinksSuccess(data)))
     .catch(err => dispatch(fetchTrendingLinksFail(err)));
 };
 

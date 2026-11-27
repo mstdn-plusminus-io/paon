@@ -54,13 +54,27 @@ export default class StatusList extends ImmutablePureComponent {
 
   handleMoveUp = (id, featured) => {
     const elementIndex = this.getCurrentStatusIndex(id, featured) - 1;
-    this._selectChild(elementIndex, true);
+    this._selectChild(this._skipSuggestions(elementIndex, -1), true);
   };
 
   handleMoveDown = (id, featured) => {
     const elementIndex = this.getCurrentStatusIndex(id, featured) + 1;
-    this._selectChild(elementIndex, false);
+    this._selectChild(this._skipSuggestions(elementIndex, 1), false);
   };
+
+  // The inline follow suggestions entry is not a status: step over it so that
+  // keyboard navigation keeps moving from one status to the next
+  _skipSuggestions (elementIndex, step) {
+    const { statusIds } = this.props;
+    const offset = this.getFeaturedStatusCount();
+    let index = elementIndex - offset;
+
+    while (index >= 0 && index < statusIds.size && statusIds.get(index) === TIMELINE_SUGGESTIONS) {
+      index += step;
+    }
+
+    return index + offset;
+  }
 
   handleLoadOlder = debounce(() => {
     const { statusIds, lastId, onLoadMore } = this.props;

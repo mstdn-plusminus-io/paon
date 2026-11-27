@@ -23,7 +23,6 @@ export const InlineFollowSuggestions = () => {
   const intl = useIntl();
   const dispatch = useDispatch();
   const suggestions = useSelector(state => state.getIn(['suggestions', 'items']));
-  const isLoading = useSelector(state => state.getIn(['suggestions', 'isLoading']));
   const dismissed = useSelector(state => state.getIn(['settings', 'dismissed_banners', DISMISSIBLE_ID], false));
   const bodyRef = useRef();
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -61,7 +60,7 @@ export const InlineFollowSuggestions = () => {
   const handleScrollLeft = useCallback(() => handleScroll(-1), [handleScroll]);
   const handleScrollRight = useCallback(() => handleScroll(1), [handleScroll]);
 
-  if (dismissed || bannerSettings.get(DISMISSIBLE_ID) || (!isLoading && suggestions.isEmpty())) {
+  if (dismissed || bannerSettings.get(DISMISSIBLE_ID) || suggestions.isEmpty()) {
     return null;
   }
 

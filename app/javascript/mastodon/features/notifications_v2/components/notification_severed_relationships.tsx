@@ -74,7 +74,7 @@ export const NotificationSeveredRelationships: React.FC<{
     >
       <div className='notification__message'>
         <div className='notification__favourite-icon-wrapper'>
-          <Icon id='heart-broken' fixedWidth />
+          <Icon id='chain-broken' fixedWidth />
         </div>
         <span>{eventMessage}</span>
       </div>

@@ -13,11 +13,11 @@ import type { NotificationRequestState } from 'mastodon/reducers/notification_re
 import type { AppDispatch, GetState } from 'mastodon/store';
 
 import { importFetchedAccounts, importFetchedStatuses } from './importer';
-import { notificationsMerged } from './notification_groups';
 import {
   decreasePendingNotificationRequests,
   fetchNotificationPolicy,
 } from './notification_policies';
+import { reloadNotifications } from './notifications';
 
 export const NOTIFICATION_REQUESTS_FETCH_REQUEST =
   'NOTIFICATION_REQUESTS_FETCH_REQUEST';
@@ -166,7 +166,7 @@ const waitUntilMerged = (dispatch: AppDispatch, attempts = 20): void => {
   void apiNotificationRequestsMerged()
     .then((merged) => {
       if (merged || attempts <= 1) {
-        dispatch(notificationsMerged());
+        dispatch(reloadNotifications());
         void dispatch(fetchNotificationRequests());
         void dispatch(fetchNotificationPolicy());
         return;
@@ -178,7 +178,7 @@ const waitUntilMerged = (dispatch: AppDispatch, attempts = 20): void => {
       }
     })
     .catch(() => {
-      dispatch(notificationsMerged());
+      dispatch(reloadNotifications());
     });
 };
 

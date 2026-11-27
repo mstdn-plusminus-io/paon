@@ -2,42 +2,14 @@ import type { AxiosResponse } from 'axios';
 
 import api, { getLinks } from 'mastodon/api';
 import type {
-  ApiNotificationGroupsResultJSON,
   ApiNotificationJSON,
   ApiNotificationRequestJSON,
 } from 'mastodon/api_types/notifications';
-
-export interface NotificationGroupsParams {
-  grouped_types?: string[];
-  exclude_types?: string[];
-  max_id?: string;
-  min_id?: string;
-  since_id?: string;
-  include_filtered?: boolean;
-  expand_accounts?: 'full' | 'partial_avatars';
-}
 
 const resultWithLinks = <T>(response: AxiosResponse<T>) => ({
   data: response.data,
   links: getLinks(response),
 });
-
-export const apiFetchNotificationGroups = async (
-  params?: NotificationGroupsParams,
-  url?: string,
-) =>
-  resultWithLinks(
-    await api().get<ApiNotificationGroupsResultJSON>(
-      url ?? '/api/v2/notifications',
-      { params },
-    ),
-  );
-
-export const apiDismissNotificationGroup = (groupKey: string) =>
-  api().post(`/api/v2/notifications/${encodeURIComponent(groupKey)}/dismiss`);
-
-export const apiClearNotificationGroups = () =>
-  api().post('/api/v2/notifications/clear');
 
 export const apiFetchNotificationRequests = async (
   params?: { since_id?: string },

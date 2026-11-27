@@ -1,115 +1,108 @@
 import PropTypes from 'prop-types';
-import { useCallback, useState } from 'react';
+import { PureComponent } from 'react';
 
-import { FormattedMessage } from 'react-intl';
+import { injectIntl, FormattedMessage } from 'react-intl';
 
-import classNames from 'classnames';
+import { connect } from 'react-redux';
 
-import { useDispatch } from 'react-redux';
+import { blockAccount } from '../../../actions/accounts';
+import { closeModal } from '../../../actions/modal';
+import { initReport } from '../../../actions/reports';
+import Button from '../../../components/button';
+import { makeGetAccount } from '../../../selectors';
 
-import AlternateEmailIcon from '@/material-icons/400-24px/alternate_email.svg?react';
-import BlockIcon from '@/material-icons/400-24px/block.svg?react';
-import CampaignIcon from '@/material-icons/400-24px/campaign.svg?react';
-import ReplyIcon from '@/material-icons/400-24px/reply.svg?react';
-import VisibilityOffIcon from '@/material-icons/400-24px/visibility_off.svg?react';
-import { blockAccount } from 'mastodon/actions/accounts';
-import { closeModal } from 'mastodon/actions/modal';
-import Button from 'mastodon/components/button';
-import { Icon } from 'mastodon/components/icon';
+const makeMapStateToProps = () => {
+  const getAccount = makeGetAccount();
 
-export const BlockModal = ({ accountId, acct }) => {
-  const dispatch = useDispatch();
-  const [expanded, setExpanded] = useState(false);
-  const domain = acct.split('@')[1];
+  const mapStateToProps = state => ({
+    account: getAccount(state, state.getIn(['blocks', 'new', 'account_id'])),
+  });
 
-  const handleClick = useCallback(() => {
-    dispatch(closeModal({ modalType: undefined, ignoreFocus: false }));
-    dispatch(blockAccount(accountId));
-  }, [dispatch, accountId]);
+  return mapStateToProps;
+};
 
-  const handleCancel = useCallback(() => {
-    dispatch(closeModal({ modalType: undefined, ignoreFocus: false }));
-  }, [dispatch]);
+const mapDispatchToProps = dispatch => {
+  return {
+    onConfirm(account) {
+      dispatch(blockAccount(account.get('id')));
+    },
 
-  const handleToggleLearnMore = useCallback(() => {
-    setExpanded(value => !value);
-  }, []);
+    onBlockAndReport(account) {
+      dispatch(blockAccount(account.get('id')));
+      dispatch(initReport(account));
+    },
 
-  return (
-    <div className='modal-root__modal safety-action-modal'>
-      <div className='safety-action-modal__top'>
-        <div className='safety-action-modal__header'>
-          <div className='safety-action-modal__header__icon'>
-            <Icon id='block' icon={BlockIcon} />
-          </div>
+    onClose() {
+      dispatch(closeModal({
+        modalType: undefined,
+        ignoreFocus: false,
+      }));
+    },
+  };
+};
 
-          <div>
-            <h1><FormattedMessage id='block_modal.title' defaultMessage='Block user?' /></h1>
-            <div>@{acct}</div>
-          </div>
+class BlockModal extends PureComponent {
+
+  static propTypes = {
+    account: PropTypes.object.isRequired,
+    onClose: PropTypes.func.isRequired,
+    onBlockAndReport: PropTypes.func.isRequired,
+    onConfirm: PropTypes.func.isRequired,
+    intl: PropTypes.object.isRequired,
+  };
+
+  componentDidMount() {
+    this.button.focus();
+  }
+
+  handleClick = () => {
+    this.props.onClose();
+    this.props.onConfirm(this.props.account);
+  };
+
+  handleSecondary = () => {
+    this.props.onClose();
+    this.props.onBlockAndReport(this.props.account);
+  };
+
+  handleCancel = () => {
+    this.props.onClose();
+  };
+
+  setRef = (c) => {
+    this.button = c;
+  };
+
+  render () {
+    const { account } = this.props;
+
+    return (
+      <div className='modal-root__modal block-modal'>
+        <div className='block-modal__container'>
+          <p>
+            <FormattedMessage
+              id='confirmations.block.message'
+              defaultMessage='Are you sure you want to block {name}?'
+              values={{ name: <strong>@{account.get('acct')}</strong> }}
+            />
+          </p>
         </div>
 
-        <div className='safety-action-modal__bullet-points'>
-          <div>
-            <div className='safety-action-modal__bullet-points__icon'><Icon id='campaign' icon={CampaignIcon} /></div>
-            <div><FormattedMessage id='block_modal.they_will_know' defaultMessage="They can see that they're blocked." /></div>
-          </div>
-
-          <div>
-            <div className='safety-action-modal__bullet-points__icon'><Icon id='eye-slash' icon={VisibilityOffIcon} /></div>
-            <div><FormattedMessage id='block_modal.they_cant_see_posts' defaultMessage="They can't see your posts and you won't see theirs." /></div>
-          </div>
-
-          <div>
-            <div className='safety-action-modal__bullet-points__icon'><Icon id='at' icon={AlternateEmailIcon} /></div>
-            <div><FormattedMessage id='block_modal.you_wont_see_mentions' defaultMessage="You won't see posts that mention them." /></div>
-          </div>
-
-          <div>
-            <div className='safety-action-modal__bullet-points__icon'><Icon id='reply' icon={ReplyIcon} /></div>
-            <div><FormattedMessage id='block_modal.they_cant_mention' defaultMessage="They can't mention or follow you." /></div>
-          </div>
-        </div>
-      </div>
-
-      <div className={classNames('safety-action-modal__bottom', { active: expanded })}>
-        {domain && (
-          <div className='safety-action-modal__bottom__collapsible'>
-            <div className='safety-action-modal__caveats'>
-              <FormattedMessage
-                id='block_modal.remote_users_caveat'
-                defaultMessage='We will ask the server {domain} to respect your decision. However, compliance is not guaranteed since some servers may handle blocks differently. Public posts may still be visible to non-logged-in users.'
-                values={{ domain: <strong>{domain}</strong> }}
-              />
-            </div>
-          </div>
-        )}
-
-        <div className='safety-action-modal__actions'>
-          {domain && (
-            <button onClick={handleToggleLearnMore} className='link-button' aria-expanded={expanded}>
-              {expanded ? <FormattedMessage id='block_modal.show_less' defaultMessage='Show less' /> : <FormattedMessage id='block_modal.show_more' defaultMessage='Show more' />}
-            </button>
-          )}
-
-          <div className='spacer' />
-
-          <button onClick={handleCancel} className='link-button'>
+        <div className='block-modal__action-bar'>
+          <Button onClick={this.handleCancel} className='block-modal__cancel-button'>
             <FormattedMessage id='confirmation_modal.cancel' defaultMessage='Cancel' />
-          </button>
-
-          <Button onClick={handleClick} dangerous autoFocus>
+          </Button>
+          <Button onClick={this.handleSecondary} className='confirmation-modal__secondary-button'>
+            <FormattedMessage id='confirmations.block.block_and_report' defaultMessage='Block & Report' />
+          </Button>
+          <Button onClick={this.handleClick} ref={this.setRef}>
             <FormattedMessage id='confirmations.block.confirm' defaultMessage='Block' />
           </Button>
         </div>
       </div>
-    </div>
-  );
-};
+    );
+  }
 
-BlockModal.propTypes = {
-  accountId: PropTypes.string.isRequired,
-  acct: PropTypes.string.isRequired,
-};
+}
 
-export default BlockModal;
+export default connect(makeMapStateToProps, mapDispatchToProps)(injectIntl(BlockModal));

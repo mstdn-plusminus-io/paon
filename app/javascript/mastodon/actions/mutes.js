@@ -92,13 +92,12 @@ export function expandMutesFail(error) {
 
 export function initMuteModal(account) {
   return dispatch => {
-    dispatch(openModal({
-      modalType: 'MUTE',
-      modalProps: {
-        accountId: account.get('id'),
-        acct: account.get('acct'),
-      },
-    }));
+    dispatch({
+      type: MUTES_INIT_MODAL,
+      account,
+    });
+
+    dispatch(openModal({ modalType: 'MUTE' }));
   };
 }
 

@@ -90,12 +90,11 @@ export function expandBlocksFail(error) {
 
 export function initBlockModal(account) {
   return dispatch => {
-    dispatch(openModal({
-      modalType: 'BLOCK',
-      modalProps: {
-        accountId: account.get('id'),
-        acct: account.get('acct'),
-      },
-    }));
+    dispatch({
+      type: BLOCKS_INIT_MODAL,
+      account,
+    });
+
+    dispatch(openModal({ modalType: 'BLOCK' }));
   };
 }

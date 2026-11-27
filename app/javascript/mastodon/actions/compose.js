@@ -36,7 +36,6 @@ export const COMPOSE_UPLOAD_FAIL       = 'COMPOSE_UPLOAD_FAIL';
 export const COMPOSE_UPLOAD_PROGRESS   = 'COMPOSE_UPLOAD_PROGRESS';
 export const COMPOSE_UPLOAD_PROCESSING = 'COMPOSE_UPLOAD_PROCESSING';
 export const COMPOSE_UPLOAD_UNDO       = 'COMPOSE_UPLOAD_UNDO';
-export const COMPOSE_CHANGE_MEDIA_ORDER = 'COMPOSE_CHANGE_MEDIA_ORDER';
 
 export const THUMBNAIL_UPLOAD_REQUEST  = 'THUMBNAIL_UPLOAD_REQUEST';
 export const THUMBNAIL_UPLOAD_SUCCESS  = 'THUMBNAIL_UPLOAD_SUCCESS';
@@ -190,10 +189,8 @@ export function submitCompose(routerHistory) {
     const status   = getState().getIn(['compose', 'text'], '');
     const media    = getState().getIn(['compose', 'media_attachments']);
     const statusId = getState().getIn(['compose', 'id'], null);
-    const pollState = getState().getIn(['compose', 'poll'], null);
-    const poll = pollState?.update('options', options => options.filter(option => option.trim().length > 0));
 
-    if (((!status || !status.length) && media.size === 0) || (poll && poll.get('options').size < 2)) {
+    if ((!status || !status.length) && media.size === 0) {
       return;
     }
 
@@ -230,7 +227,7 @@ export function submitCompose(routerHistory) {
         sensitive: getState().getIn(['compose', 'sensitive']),
         spoiler_text: getState().getIn(['compose', 'spoiler']) ? getState().getIn(['compose', 'spoiler_text'], '') : '',
         visibility: getState().getIn(['compose', 'privacy']),
-        poll,
+        poll: getState().getIn(['compose', 'poll'], null),
         language: getState().getIn(['compose', 'language']),
         quote_id: getState().getIn(['compose', 'quote_id']),
       },
@@ -321,7 +318,7 @@ export function uploadCompose(files) {
       return;
     }
 
-    dispatch(uploadComposeRequest(files.length));
+    dispatch(uploadComposeRequest());
 
     for (const [i, file] of Array.from(files).entries()) {
       if (media.size + i > uploadLimit - 1) break;
@@ -492,10 +489,9 @@ export function changeUploadComposeFail(error) {
   };
 }
 
-export function uploadComposeRequest(count = 1) {
+export function uploadComposeRequest() {
   return {
     type: COMPOSE_UPLOAD_REQUEST,
-    count,
     skipLoading: true,
   };
 }
@@ -813,12 +809,11 @@ export function addPollOption(title) {
   };
 }
 
-export function changePollOption(index, title, maxOptions) {
+export function changePollOption(index, title) {
   return {
     type: COMPOSE_POLL_OPTION_CHANGE,
     index,
     title,
-    maxOptions,
   };
 }
 
@@ -836,12 +831,6 @@ export function changePollSettings(expiresIn, isMultiple) {
     isMultiple,
   };
 }
-
-export const changeMediaOrder = (fromId, toId) => ({
-  type: COMPOSE_CHANGE_MEDIA_ORDER,
-  fromId,
-  toId,
-});
 
 export function setMaxMediaAttachments(count) {
   return {

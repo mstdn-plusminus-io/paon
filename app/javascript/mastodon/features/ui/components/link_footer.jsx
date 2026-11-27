@@ -3,11 +3,10 @@ import { PureComponent } from 'react';
 
 import { FormattedMessage, defineMessages, injectIntl } from 'react-intl';
 
-import { Link } from 'react-router-dom';
-
 import { connect } from 'react-redux';
 
 import { openModal } from 'mastodon/actions/modal';
+import { Link } from 'mastodon/components/router';
 import { identityContextPropShape, withIdentity } from 'mastodon/identity_context';
 import { domain, version, source_url, statusPageUrl, profile_directory as profileDirectory } from 'mastodon/initial_state';
 import { PERMISSION_INVITE_USERS } from 'mastodon/permissions';

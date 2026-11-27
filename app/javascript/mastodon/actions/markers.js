@@ -1,3 +1,5 @@
+import { List as ImmutableList } from 'immutable';
+
 import { debounce } from 'lodash';
 
 import api from '../api';
@@ -65,7 +67,17 @@ export const synchronouslySubmitMarkers = () => (dispatch, getState) => {
 const _buildParams = (state) => {
   const params = {};
 
-  const lastNotificationId = state.notificationGroups?.lastReadId || state.getIn(['notifications', 'lastReadId']);
+  // The home timeline can hold the inline follow suggestions placeholder next to
+  // status ids and gaps (TIMELINE_SUGGESTIONS in ./timelines, which imports this
+  // module); it must never be sent as a read position.
+  const lastHomeId         = state.getIn(['timelines', 'home', 'items'], ImmutableList()).find(item => item !== null && item !== 'inline-follow-suggestions');
+  const lastNotificationId = state.getIn(['notifications', 'lastReadId']);
+
+  if (lastHomeId && compareId(lastHomeId, state.getIn(['markers', 'home'])) > 0) {
+    params.home = {
+      last_read_id: lastHomeId,
+    };
+  }
 
   if (lastNotificationId && compareId(lastNotificationId, state.getIn(['markers', 'notifications'])) > 0) {
     params.notifications = {

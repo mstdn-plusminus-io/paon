@@ -1,7 +1,5 @@
 import api, { getLinks } from '../api';
 
-import { openModal } from './modal';
-
 export const DOMAIN_BLOCK_REQUEST = 'DOMAIN_BLOCK_REQUEST';
 export const DOMAIN_BLOCK_SUCCESS = 'DOMAIN_BLOCK_SUCCESS';
 export const DOMAIN_BLOCK_FAIL    = 'DOMAIN_BLOCK_FAIL';
@@ -166,12 +164,3 @@ export function expandDomainBlocksFail(error) {
     error,
   };
 }
-
-export const initDomainBlockModal = account => dispatch => dispatch(openModal({
-  modalType: 'DOMAIN_BLOCK',
-  modalProps: {
-    domain: account.get('acct').split('@')[1],
-    acct: account.get('acct'),
-    accountId: account.get('id'),
-  },
-}));

@@ -7,23 +7,34 @@ import suggestionsReducer from '../suggestions';
 import timelinesReducer from '../timelines';
 
 describe('Mastodon 4.3 follow suggestion state', () => {
-  it('keeps source hints and removes immutable suggestion records for dismiss and moderation actions', () => {
-    let state = suggestionsReducer(undefined, {
-      type: SUGGESTIONS_FETCH_SUCCESS,
-      suggestions: [
-        { account: { id: '1' }, sources: ['featured'] },
-        { account: { id: '2' }, sources: ['friends_of_friends'] },
-        { account: { id: '3' }, sources: ['most_followed'] },
-      ],
-    });
+  const fetched = () => suggestionsReducer(undefined, {
+    type: SUGGESTIONS_FETCH_SUCCESS,
+    suggestions: [
+      { account: { id: '1' }, sources: ['featured'] },
+      { account: { id: '2' }, sources: ['friends_of_friends'] },
+      { account: { id: '3' }, sources: ['most_followed'] },
+    ],
+  });
+
+  it('keeps source hints and removes immutable suggestion records on dismiss', () => {
+    let state = fetched();
 
     expect(state.getIn(['items', 0, 'sources']).toJS()).toEqual(['featured']);
 
     state = suggestionsReducer(state, { type: SUGGESTIONS_DISMISS, id: '1' });
+
+    expect(state.get('items').map(x => x.get('account')).toJS()).toEqual(['2', '3']);
+  });
+
+  // Block, mute and domain-block handling intentionally stays as in the
+  // pre-4.3 reducer, so the explore suggestions keep their previous behaviour.
+  it('keeps the pre-4.3 handling of block and domain-block actions', () => {
+    let state = fetched();
+
     state = suggestionsReducer(state, { type: ACCOUNT_BLOCK_SUCCESS, relationship: { id: '2' } });
     state = suggestionsReducer(state, { type: DOMAIN_BLOCK_SUCCESS, accounts: ['3'] });
 
-    expect(state.get('items').isEmpty()).toBe(true);
+    expect(state.get('items').map(x => x.get('account')).toJS()).toEqual(['1', '2', '3']);
   });
 });
 

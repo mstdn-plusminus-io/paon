@@ -38,8 +38,8 @@ export const Icon: React.FC<Props> = ({
     );
   }
 
-  // Keep Font Awesome as a compatibility fallback while Go-rendered pages and
-  // not-yet-migrated React call sites still depend on its classes.
+  // Font Awesome stays the presentation of every element that predates the
+  // 4.3 port; only new surfaces pass an SVG component through `icon`.
   return (
     <i
       className={classNames('fa', `fa-${id}`, className, {

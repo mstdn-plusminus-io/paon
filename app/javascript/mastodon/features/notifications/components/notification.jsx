@@ -437,14 +437,7 @@ class Notification extends ImmutablePureComponent {
     const account          = notification.get('account');
 
     if (!account) {
-      return (
-        <div className={classNames('notification notification-43__unknown focusable', { unread: this.props.unread })} tabIndex={0}>
-          <div className='notification__message'>
-            <div className='notification__favourite-icon-wrapper'><Icon id='bell' fixedWidth /></div>
-            <span><FormattedMessage id='notification.unknown' defaultMessage='A notification is no longer available.' /></span>
-          </div>
-        </div>
-      );
+      return null;
     }
 
     const displayNameHtml  = { __html: account.get('display_name_html') };
@@ -473,14 +466,7 @@ class Notification extends ImmutablePureComponent {
       return this.renderAdminReport(notification, account, link);
     }
 
-    return (
-      <div className={classNames('notification notification-43__unknown focusable', { unread: this.props.unread })} tabIndex={0}>
-        <div className='notification__message'>
-          <div className='notification__favourite-icon-wrapper'><Icon id='bell' fixedWidth /></div>
-          <span><FormattedMessage id='notification.unknown' defaultMessage='A notification is no longer available.' /></span>
-        </div>
-      </div>
-    );
+    return null;
   }
 
 }

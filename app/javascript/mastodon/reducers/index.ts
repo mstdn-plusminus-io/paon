@@ -30,7 +30,6 @@ import media_attachments from './media_attachments';
 import meta from './meta';
 import { modalReducer } from './modal';
 import mutes from './mutes';
-import notificationGroups from './notification_groups';
 import notificationPolicy from './notification_policy';
 import notificationRequests from './notification_requests';
 import notifications from './notifications';
@@ -77,7 +76,6 @@ const reducers = {
   search,
   media_attachments,
   notifications,
-  notificationGroups,
   notificationPolicy,
   notificationRequests,
   height_cache,

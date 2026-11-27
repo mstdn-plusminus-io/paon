@@ -14,12 +14,6 @@ export const FilteredNotificationsBanner: React.FC = () => {
   const policy = useAppSelector(
     (state) => state.notificationPolicy as NotificationPolicyJSON | null,
   );
-  const minimized = useAppSelector(
-    (state) =>
-      (state.getIn(['settings', 'notifications', 'minimizeFilteredBanner']) as
-        | boolean
-        | undefined) ?? false,
-  );
 
   useEffect(() => {
     void dispatch(fetchNotificationPolicy());
@@ -31,8 +25,7 @@ export const FilteredNotificationsBanner: React.FC = () => {
     };
   }, [dispatch]);
 
-  if (!policy || minimized || policy.summary.pending_requests_count <= 0)
-    return null;
+  if (!policy || policy.summary.pending_requests_count <= 0) return null;
 
   return (
     <Link

@@ -14,7 +14,7 @@ const accountAnchor = target => {
     return null;
   }
 
-  return target.closest('a[data-hover-card-account], button[data-hover-card-account], [tabindex][data-hover-card-account]') ?? target.closest('[data-hover-card-account]');
+  return target.closest('a[data-hover-card-account], button[data-hover-card-account], [tabindex][data-hover-card-account]');
 };
 const containsRelatedTarget = (element, relatedTarget) => relatedTarget instanceof Node && element?.contains(relatedTarget);
 
@@ -55,13 +55,18 @@ export const HoverCardController = () => {
       return;
     }
     anchorRef.current = target;
+    // Keep the native title tooltip until the card actually opens
+    if (savedTitle.current === null) {
+      savedTitle.current = target.getAttribute('title');
+      target.removeAttribute('title');
+    }
     target.setAttribute('aria-describedby', 'hover-card');
     setAnchor(target);
     setAccountId(target.getAttribute('data-hover-card-account') || undefined);
     setOpen(true);
   }, []);
 
-  const scheduleShow = useCallback((target, immediate = false) => {
+  const scheduleShow = useCallback(target => {
     window.clearTimeout(leaveTimer.current);
     window.clearTimeout(enterTimer.current);
     if (anchorRef.current !== target) {
@@ -72,10 +77,9 @@ export const HoverCardController = () => {
         }
       }
       anchorRef.current = target;
-      savedTitle.current = target.getAttribute('title');
-      target.removeAttribute('title');
+      savedTitle.current = null;
     }
-    enterTimer.current = window.setTimeout(() => show(target), immediate ? 0 : ENTER_DELAY);
+    enterTimer.current = window.setTimeout(() => show(target), ENTER_DELAY);
   }, [show]);
 
   const scheduleClose = useCallback(() => {
@@ -117,12 +121,6 @@ export const HoverCardController = () => {
     const handleFocusIn = event => {
       if (cardRef.current?.contains(event.target)) {
         window.clearTimeout(leaveTimer.current);
-        return;
-      }
-
-      const target = accountAnchor(event.target);
-      if (target) {
-        scheduleShow(target, true);
       }
     };
     const handleFocusOut = event => {

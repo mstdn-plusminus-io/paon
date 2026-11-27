@@ -16,7 +16,7 @@ import {
 } from 'mastodon/actions/notification_requests';
 import Column from 'mastodon/components/column';
 import ColumnHeader from 'mastodon/components/column_header';
-import { IconButton } from 'mastodon/components/icon_button';
+import { Icon } from 'mastodon/components/icon';
 import ScrollableList from 'mastodon/components/scrollable_list';
 import type {
   NotificationItem,
@@ -113,20 +113,28 @@ export const NotificationRequest: React.FC<{
         extraButton={
           !current.removed && request ? (
             <>
-              <IconButton
-                icon='times'
+              <button
+                type='button'
+                className='column-header__button'
                 title={intl.formatMessage(messages.dismiss)}
+                aria-label={intl.formatMessage(messages.dismiss)}
                 onClick={() => {
                   void dispatch(dismissNotificationRequest(id));
                 }}
-              />
-              <IconButton
-                icon='check'
+              >
+                <Icon id='times' />
+              </button>
+              <button
+                type='button'
+                className='column-header__button'
                 title={intl.formatMessage(messages.accept)}
+                aria-label={intl.formatMessage(messages.accept)}
                 onClick={() => {
                   void dispatch(acceptNotificationRequest(id));
                 }}
-              />
+              >
+                <Icon id='check' />
+              </button>
             </>
           ) : undefined
         }
@@ -134,25 +142,29 @@ export const NotificationRequest: React.FC<{
 
       {limited && account && (
         <div className='dismissable-banner'>
-          {account.get('acct').includes('@') ? (
-            <FormattedMessage
-              id='notification_requests.explainer_for_limited_remote_account'
-              defaultMessage='Notifications from this account have been filtered because the account or its server has been limited by a moderator.'
-            />
-          ) : (
-            <FormattedMessage
-              id='notification_requests.explainer_for_limited_account'
-              defaultMessage='Notifications from this account have been filtered because the account has been limited by a moderator.'
-            />
-          )}
+          <div className='dismissable-banner__message'>
+            {account.get('acct').includes('@') ? (
+              <FormattedMessage
+                id='notification_requests.explainer_for_limited_remote_account'
+                defaultMessage='Notifications from this account have been filtered because the account or its server has been limited by a moderator.'
+              />
+            ) : (
+              <FormattedMessage
+                id='notification_requests.explainer_for_limited_account'
+                defaultMessage='Notifications from this account have been filtered because the account has been limited by a moderator.'
+              />
+            )}
+          </div>
         </div>
       )}
       {current.removed && (
         <div className='dismissable-banner'>
-          <FormattedMessage
-            id='notification_requests.request_handled'
-            defaultMessage='This notification request has been handled.'
-          />
+          <div className='dismissable-banner__message'>
+            <FormattedMessage
+              id='notification_requests.request_handled'
+              defaultMessage='This notification request has been handled.'
+            />
+          </div>
         </div>
       )}
 

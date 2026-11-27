@@ -1,6 +1,14 @@
 import PropTypes from 'prop-types';
 import type { PropsWithChildren } from 'react';
-import React from 'react';
+import React, { forwardRef, useCallback } from 'react';
+
+import type { LinkProps, NavLinkProps } from 'react-router-dom';
+import {
+  Link as OriginalLink,
+  NavLink as OriginalNavLink,
+  useHistory,
+  useLocation,
+} from 'react-router-dom';
 
 import type {
   LocationDescriptor,
@@ -113,3 +121,68 @@ export const Router: React.FC<PropsWithChildren> = ({ children }) => {
     </OriginalRouter>
   );
 };
+
+const isModifiedEvent = (e: React.MouseEvent) =>
+  !!(e.metaKey || e.altKey || e.ctrlKey || e.shiftKey);
+
+// React Router 4 always pushed a new entry; React Router 5 replaces the entry
+// when `to` equals the current location.
+const usePushOnClick = (
+  to: LinkProps['to'],
+  replace: LinkProps['replace'],
+  target: LinkProps['target'],
+  onClick: LinkProps['onClick'],
+) => {
+  const history = useHistory();
+  const location = useLocation();
+
+  return useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      onClick?.(e);
+
+      if (
+        replace ||
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        (target && target !== '_self') ||
+        isModifiedEvent(e)
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+      history.push(typeof to === 'function' ? to(location) : to);
+    },
+    [history, location, onClick, replace, target, to],
+  );
+};
+
+export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
+  ({ onClick, ...props }, ref) => {
+    const handleClick = usePushOnClick(
+      props.to,
+      props.replace,
+      props.target,
+      onClick,
+    );
+
+    return <OriginalLink ref={ref} {...props} onClick={handleClick} />;
+  },
+);
+
+Link.displayName = 'Link';
+
+export const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(
+  ({ onClick, ...props }, ref) => {
+    const handleClick = usePushOnClick(
+      props.to,
+      props.replace,
+      props.target,
+      onClick,
+    );
+
+    return <OriginalNavLink ref={ref} {...props} onClick={handleClick} />;
+  },
+);
+
+NavLink.displayName = 'NavLink';

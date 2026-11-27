@@ -6,7 +6,7 @@ import { FormattedMessage } from 'react-intl';
 import { List as ImmutableList } from 'immutable';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { fetchAccount } from 'mastodon/actions/accounts';
+import { fetchAccount, fetchRelationships } from 'mastodon/actions/accounts';
 import Account from 'mastodon/containers/account_container';
 
 import { LoadingIndicator } from './loading_indicator';
@@ -17,8 +17,14 @@ export const HoverCardAccount = forwardRef(({ accountId }, ref) => {
   const note = useSelector(state => accountId ? state.getIn(['relationships', accountId, 'note'], '') : '');
 
   useEffect(() => {
-    if (accountId && !account) {
+    if (!accountId) {
+      return;
+    }
+
+    if (!account) {
       dispatch(fetchAccount(accountId));
+    } else {
+      dispatch(fetchRelationships([accountId]));
     }
   }, [account, accountId, dispatch]);
 
@@ -37,7 +43,7 @@ export const HoverCardAccount = forwardRef(({ accountId }, ref) => {
             ))}
             {note ? (
               <dl className='hover-card__note'>
-                <dt><FormattedMessage id='account.account_note_header' defaultMessage='Personal note' /></dt>
+                <dt><FormattedMessage id='account.account_note_header' defaultMessage='Note' /></dt>
                 <dd>{note}</dd>
               </dl>
             ) : null}

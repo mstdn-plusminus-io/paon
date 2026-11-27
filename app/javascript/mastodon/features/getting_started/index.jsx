@@ -54,6 +54,10 @@ const mapDispatchToProps = dispatch => ({
   fetchFollowRequests: () => dispatch(fetchFollowRequests()),
 });
 
+// React Router 5 resolves `to='#'` to the current location, so the link would
+// always be active without this.
+const neverActive = () => false;
+
 const badgeDisplay = (number, limit) => {
   if (number === 0) {
     return undefined;
@@ -134,7 +138,7 @@ class GettingStarted extends ImmutablePureComponent {
       navItems.push(
         <ColumnSubheading key='header-settings' text={intl.formatMessage(messages.settings_subheading)} />,
         <ColumnLink key='preferences' icon='gears' text={intl.formatMessage(messages.preferences)} href='/settings/preferences' />,
-        <ColumnLink to='#' icon='puzzle-piece' text={'Paon設定'} onClick={this.openPaonSettings} />
+        <ColumnLink to='#' isActive={neverActive} icon='puzzle-piece' text={'Paon設定'} onClick={this.openPaonSettings} />
       );
     }
 

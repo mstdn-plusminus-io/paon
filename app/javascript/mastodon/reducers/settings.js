@@ -52,8 +52,6 @@ const initialState = ImmutableMap({
     }),
 
     dismissPermissionBanner: false,
-    groupFollows: true,
-    minimizeFilteredBanner: false,
     showUnread: true,
 
     shows: ImmutableMap({

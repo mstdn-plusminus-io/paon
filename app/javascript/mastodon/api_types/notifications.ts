@@ -1,20 +1,3 @@
-export const allNotificationTypes = [
-  'follow',
-  'follow_request',
-  'favourite',
-  'reblog',
-  'mention',
-  'poll',
-  'status',
-  'update',
-  'admin.sign_up',
-  'admin.report',
-  'moderation_warning',
-  'severed_relationships',
-] as const;
-
-export type NotificationType = (typeof allNotificationTypes)[number];
-
 export type NotificationPolicyValue = 'accept' | 'filter' | 'drop';
 
 export interface ApiAccountJSON {
@@ -77,28 +60,6 @@ export interface ApiNotificationJSON {
   report?: ApiReportJSON | null;
   event?: ApiAccountRelationshipSeveranceEventJSON | null;
   moderation_warning?: ApiAccountWarningJSON | null;
-}
-
-export interface ApiNotificationGroupJSON {
-  group_key: string;
-  notifications_count: number;
-  type: string;
-  sample_account_ids: string[];
-  most_recent_notification_id: string;
-  page_min_id?: string;
-  page_max_id?: string;
-  latest_page_notification_at?: string;
-  status_id?: string | null;
-  report?: ApiReportJSON | null;
-  event?: ApiAccountRelationshipSeveranceEventJSON | null;
-  moderation_warning?: ApiAccountWarningJSON | null;
-}
-
-export interface ApiNotificationGroupsResultJSON {
-  accounts?: ApiAccountJSON[];
-  partial_accounts?: ApiAccountJSON[];
-  statuses: ApiStatusJSON[];
-  notification_groups: ApiNotificationGroupJSON[];
 }
 
 export interface ApiNotificationRequestJSON {

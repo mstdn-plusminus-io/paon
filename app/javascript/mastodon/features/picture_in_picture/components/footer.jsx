@@ -29,7 +29,7 @@ const messages = defineMessages({
   replyConfirm: { id: 'confirmations.reply.confirm', defaultMessage: 'Reply' },
   replyMessage: { id: 'confirmations.reply.message', defaultMessage: 'Replying now will overwrite the message you are currently composing. Are you sure you want to proceed?' },
   open: { id: 'status.open', defaultMessage: 'Expand this status' },
-  download: { id: 'video.download', defaultMessage: 'Download file' },
+  download: { id: 'video.download', defaultMessage: 'Download' },
 });
 
 const makeMapStateToProps = () => {
