@@ -19,59 +19,49 @@
   };
 
   ready(function () {
-    /** @type {Map<number, HTMLQuoteElement | HTMLIFrameElement>} */
-    var embeds = window.__paonEmbeds || new Map();
-    window.__paonEmbeds = embeds;
+    /** @type {Map<number, HTMLIFrameElement>} */
+    var iframes = new Map();
 
-    if (!window.__paonEmbedMessageListener) {
-      window.__paonEmbedMessageListener = true;
-
-      window.addEventListener('message', function (e) {
+    window.addEventListener('message', function (e) {
       var data = e.data || {};
 
-      if (typeof data !== 'object' || data.type !== 'setHeight' || !embeds.has(data.id) || !Number.isFinite(data.height) || data.height < 0 || data.height > 100000) {
+      if (typeof data !== 'object' || data.type !== 'setHeight' || !iframes.has(data.id)) {
         return;
       }
 
-      var embed = embeds.get(data.id);
-      var iframe = embed instanceof HTMLIFrameElement ? embed : embed.querySelector('iframe');
+      var iframe = iframes.get(data.id);
 
-      if (!iframe || iframe.contentWindow !== e.source) {
+      if ('source' in e && iframe.contentWindow !== e.source) {
         return;
       }
 
-      iframe.height = Math.ceil(data.height);
+      iframe.height = data.height;
 
-      if (embed instanceof HTMLQuoteElement) {
-        var placeholder = embed.querySelector('a');
+      // Drop the placeholder link of a blockquote embed once its iframe answers.
+      var container = iframe.parentNode;
+      if (container instanceof HTMLQuoteElement && container.classList.contains('mastodon-embed')) {
+        var placeholder = container.querySelector('a');
         if (placeholder) placeholder.remove();
       }
-      });
-    }
+    });
 
-    document.querySelectorAll('iframe.mastodon-embed').forEach(function (iframe) {
-      if (iframe.dataset.paonEmbedInitialized === 'true') return;
-      iframe.dataset.paonEmbedInitialized = 'true';
+    [].forEach.call(document.querySelectorAll('iframe.mastodon-embed'), function (iframe) {
       // select unique id for each iframe
       var id = 0, failCount = 0, idBuffer = new Uint32Array(1);
-      while (id === 0 || embeds.has(id)) {
+      while (id === 0 || iframes.has(id)) {
         id = crypto.getRandomValues(idBuffer)[0];
         failCount++;
         if (failCount > 100) {
           // give up and assign (easily guessable) unique number if getRandomValues is broken or no luck
-          id = -(embeds.size + 1);
+          id = -(iframes.size + 1);
           break;
         }
       }
 
-      embeds.set(id, iframe);
+      iframes.set(id, iframe);
 
-      iframe.allow = 'fullscreen';
-      iframe.sandbox = 'allow-scripts allow-same-origin allow-popups';
+      iframe.scrolling = 'no';
       iframe.style.overflow = 'hidden';
-      iframe.style.border = '0';
-      iframe.style.display = 'block';
-      iframe.style.maxWidth = '100%';
 
       iframe.onload = function () {
         iframe.contentWindow.postMessage({
@@ -83,14 +73,15 @@
       iframe.onload();
     });
 
-    document.querySelectorAll('blockquote.mastodon-embed').forEach(function (container) {
+    // Embed codes issued in the blockquote format keep working: each
+    // placeholder receives an iframe for the same embed page.
+    [].forEach.call(document.querySelectorAll('blockquote.mastodon-embed'), function (container) {
       if (container.dataset.paonEmbedInitialized === 'true') return;
       container.dataset.paonEmbedInitialized = 'true';
 
-      var rawEmbedUrl = container.getAttribute('data-embed-url');
       var embedUrl;
       try {
-        embedUrl = new URL(rawEmbedUrl || '');
+        embedUrl = new URL(container.getAttribute('data-embed-url') || '');
       } catch (_) {
         return;
       }
@@ -98,29 +89,34 @@
       if (allowedPrefixes.every(function (prefix) { return !embedUrl.toString().startsWith(prefix); })) return;
 
       var id = 0, failCount = 0, idBuffer = new Uint32Array(1);
-      while (id === 0 || embeds.has(id)) {
+      while (id === 0 || iframes.has(id)) {
         id = crypto.getRandomValues(idBuffer)[0];
         failCount++;
         if (failCount > 100) {
-          id = -(embeds.size + 1);
+          id = -(iframes.size + 1);
           break;
         }
       }
-      embeds.set(id, container);
 
       var iframe = document.createElement('iframe');
+      iframes.set(id, iframe);
+
       iframe.src = embedUrl.toString();
       iframe.width = '100%';
-      iframe.height = 0;
-      iframe.allow = 'fullscreen';
-      iframe.sandbox = 'allow-scripts allow-same-origin allow-popups';
+      iframe.height = '0';
+      iframe.allowFullscreen = true;
+      iframe.scrolling = 'no';
       iframe.style.border = '0';
+      iframe.style.maxWidth = '100%';
       iframe.style.overflow = 'hidden';
-      iframe.style.display = 'block';
-      iframe.style.width = '100%';
+
       iframe.onload = function () {
-        iframe.contentWindow.postMessage({ type: 'setHeight', id: id }, '*');
+        iframe.contentWindow.postMessage({
+          type: 'setHeight',
+          id: id,
+        }, '*');
       };
+
       container.appendChild(iframe);
     });
   });

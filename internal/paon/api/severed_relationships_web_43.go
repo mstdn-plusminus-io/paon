@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/labstack/echo/v5"
 	"github.com/mstdn-plusminus-io/paon/internal/paon/models"
@@ -22,31 +23,47 @@ func (s *Server) severedRelationshipsPage(c *echo.Context) error {
 	}
 	locale := s.webLocale(c, user)
 	var body strings.Builder
-	body.WriteString(`<div class="table-wrapper"><table><thead><tr><th>` + html.EscapeString(settingsT(locale, "severed_relationships.type", "Type")) + `</th><th>` + html.EscapeString(settingsT(locale, "severed_relationships.target", "Domain")) + `</th><th>` + html.EscapeString(settingsT(locale, "severed_relationships.following", "Following")) + `</th><th>` + html.EscapeString(settingsT(locale, "severed_relationships.followers", "Followers")) + `</th></tr></thead><tbody>`)
-	for _, event := range events {
-		id := strconv.FormatInt(event.ID, 10)
-		following := strconv.Itoa(event.FollowingCount)
-		followers := strconv.Itoa(event.FollowersCount)
-		if !event.RelationshipSeveranceEvent.Purged {
-			following = `<a href="/severed_relationships/` + id + `/following.csv">` + following + `</a>`
-			followers = `<a href="/severed_relationships/` + id + `/followers.csv">` + followers + `</a>`
+	body.WriteString(`<p class="muted-hint">` + html.EscapeString(settingsT(locale, "severed_relationships.preamble", "You may lose follows and followers when you block a domain or when your moderators decide to suspend a remote server. When that happens, you will be able to download lists of severed relationships, to be inspected and possibly imported on another server.")) + `</p>`)
+	if len(events) > 0 {
+		body.WriteString(`<div class="table-wrapper"><table class="table"><thead><tr><th>` + html.EscapeString(settingsT(locale, "exports.archive_takeout.date", "Date")) + `</th><th>` + html.EscapeString(settingsT(locale, "severed_relationships.type", "Event")) + `</th><th>` + html.EscapeString(settingsT(locale, "severed_relationships.lost_follows", "Lost follows")) + `</th><th>` + html.EscapeString(settingsT(locale, "severed_relationships.lost_followers", "Lost followers")) + `</th></tr></thead><tbody>`)
+		for _, event := range events {
+			id := strconv.FormatInt(event.ID, 10)
+			created := formatRailsLocalizedTime(locale, event.CreatedAt)
+			body.WriteString(`<tr><td><time class="formatted" datetime="` + html.EscapeString(event.CreatedAt.UTC().Format(time.RFC3339)) + `" title="` + html.EscapeString(created) + `">` + html.EscapeString(created) + `</time></td><td>` + html.EscapeString(severanceTypeLabel(event.RelationshipSeveranceEvent, locale)) + `</td>`)
+			if event.RelationshipSeveranceEvent.Purged {
+				body.WriteString(`<td rowspan="2">` + html.EscapeString(settingsT(locale, "severed_relationships.purged", "Information about this server has been purged by your server's administrators.")) + `</td>`)
+			} else {
+				body.WriteString(`<td>` + severedRelationshipsCountHTML(locale, event.FollowingCount, "/severed_relationships/"+id+"/following.csv") + `</td><td>` + severedRelationshipsCountHTML(locale, event.FollowersCount, "/severed_relationships/"+id+"/followers.csv") + `</td>`)
+			}
+			body.WriteString(`</tr>`)
 		}
-		body.WriteString(`<tr><td>` + html.EscapeString(severanceTypeLabel(event.RelationshipSeveranceEvent.Type, locale)) + `</td><td>` + html.EscapeString(event.RelationshipSeveranceEvent.TargetName) + `</td><td>` + following + `</td><td>` + followers + `</td></tr>`)
+		body.WriteString(`</tbody></table></div>`)
 	}
-	body.WriteString(`</tbody></table></div>`)
-	if len(events) == 0 {
-		body.WriteString(adminNothingHereHTML(locale, "nothing-here"))
-	}
-	return c.HTML(http.StatusOK, authPageHTML(settingsT(locale, "severed_relationships.title", "Severed relationships"), "", "", body.String(), locale))
+	return c.HTML(http.StatusOK, authPageHTML(settingsT(locale, "settings.severed_relationships", "Severed relationships"), "", "", body.String(), locale))
 }
 
-func severanceTypeLabel(kind int, locale string) string {
-	switch kind {
+// severanceTypeLabel follows RelationshipSeveranceEvent's type enum
+// (domain_block: 0, user_domain_block: 1, account_suspension: 2).
+func severanceTypeLabel(event models.RelationshipSeveranceEvent, locale string) string {
+	vars := map[string]string{"target_name": event.TargetName}
+	switch event.Type {
+	case 0:
+		return settingsTVars(locale, "severed_relationships.event_type.domain_block", "Server suspension (%{target_name})", vars)
 	case 1:
-		return settingsT(locale, "severed_relationships.type.user_domain_block", "Domain blocked by you")
+		return settingsTVars(locale, "severed_relationships.event_type.user_domain_block", "You blocked %{target_name}", vars)
+	case 2:
+		return settingsTVars(locale, "severed_relationships.event_type.account_suspension", "Account suspension (%{target_name})", vars)
 	default:
-		return settingsT(locale, "severed_relationships.type.domain_block", "Server domain block")
+		return event.TargetName
 	}
+}
+
+func severedRelationshipsCountHTML(locale string, count int, href string) string {
+	if count == 0 {
+		return html.EscapeString(settingsT(locale, "generic.none", "None"))
+	}
+	label := settingsTVars(locale, "severed_relationships.download", "Download (%{count})", map[string]string{"count": strconv.Itoa(count)})
+	return adminTableActionLinkHTML("download", label, href, "", "")
 }
 
 func (s *Server) severedRelationshipsFollowing(c *echo.Context) error {

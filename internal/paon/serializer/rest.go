@@ -2983,6 +2983,7 @@ func adaptPunycodeBias(delta int, numPoints int, first bool, damp int, base int,
 
 func applyAuthenticatedMetaSettings(meta map[string]any, settings map[string]any) {
 	applyInitialStateMetaDefaults(meta)
+	meta["unfollow_modal"] = boolSetting(settings, "web.unfollow_modal", metaBoolDefault(meta, "unfollow_modal", true))
 	meta["disable_hover_cards"] = boolSetting(settings, "web.disable_hover_cards", metaBoolDefault(meta, "disable_hover_cards", false))
 	meta["boost_modal"] = boolSetting(settings, "web.reblog_modal", metaBoolDefault(meta, "boost_modal", false))
 	meta["delete_modal"] = boolSetting(settings, "web.delete_modal", metaBoolDefault(meta, "delete_modal", true))
@@ -3000,6 +3001,7 @@ func applyAuthenticatedMetaSettings(meta map[string]any, settings map[string]any
 }
 
 func applyInitialStateMetaDefaults(meta map[string]any) {
+	meta["unfollow_modal"] = metaBoolDefault(meta, "unfollow_modal", true)
 	meta["disable_hover_cards"] = metaBoolDefault(meta, "disable_hover_cards", false)
 	meta["boost_modal"] = metaBoolDefault(meta, "boost_modal", false)
 	meta["delete_modal"] = metaBoolDefault(meta, "delete_modal", true)

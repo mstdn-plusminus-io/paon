@@ -280,7 +280,7 @@ func adminRulesIndexHTML(rules []models.Rule, form adminRuleForm, notice string,
 		rows.WriteString(`<div class="announcements-list">`)
 		for index, rule := range rules {
 			id := strconv.FormatInt(rule.ID, 10)
-			rows.WriteString(`<div class="announcements-list__item"><a class="announcements-list__item__title" href="/admin/rules/` + id + `/edit">` + strconv.Itoa(index+1) + `. ` + html.EscapeString(rule.Text) + `</a><div class="announcements-list__item__action-bar"><div class="announcements-list__item__meta">` + html.EscapeString(rule.Hint) + `</div><div><a class="table-action-link" data-method="delete" data-confirm="` + html.EscapeString(adminT(loc, "admin.accounts.are_you_sure", "Are you sure?")) + `" href="/admin/rules/` + id + `"><i class="fa fa-trash fa-fw"></i> ` + html.EscapeString(adminT(loc, "admin.rules.delete", "Delete")) + `</a></div></div></div>`)
+			rows.WriteString(`<div class="announcements-list__item"><a class="announcements-list__item__title" href="/admin/rules/` + id + `/edit">` + strconv.Itoa(index+1) + `. ` + html.EscapeString(rule.Text) + `</a><div class="announcements-list__item__action-bar"><div class="announcements-list__item__meta">` + html.EscapeString(rule.Text) + `</div><div><a class="table-action-link" data-method="delete" data-confirm="` + html.EscapeString(adminT(loc, "admin.accounts.are_you_sure", "Are you sure?")) + `" href="/admin/rules/` + id + `"><i class="fa fa-trash fa-fw"></i> ` + html.EscapeString(adminT(loc, "admin.rules.delete", "Delete")) + `</a></div></div></div>`)
 		}
 		rows.WriteString(`</div>`)
 	}

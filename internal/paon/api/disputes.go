@@ -329,8 +329,7 @@ func disputeAppealHTML(strike models.AccountWarning, appeal *models.Appeal, canA
 		}
 		return `<h3>` + html.EscapeString(settingsT(locale, "disputes.strikes.appeal", "Appeal")) + `</h3><div class="report-notes"><div class="report-notes__item"><img src="/avatars/original/missing.png" class="report-notes__item__avatar" alt=""><div class="report-notes__item__header"><span class="username"><a href="` + html.EscapeString(accountHref) + `" class="table-action-link">` + html.EscapeString(accountName) + `</a></span> <time class="relative-formatted" datetime="` + html.EscapeString(appeal.CreatedAt.UTC().Format(time.RFC3339)) + `">` + html.EscapeString(appeal.CreatedAt.UTC().Format("2006-01-02")) + `</time> · <span class="` + stateClass + `">` + html.EscapeString(state) + `</span></div><div class="report-notes__item__content">` + disputeStrikeTextBlock(appeal.Text) + `</div></div></div>`
 	}
-	// Rails: `- elsif can?(:appeal, @strike)` (target? && appeal window open);
-	// otherwise nothing is rendered.
+	// Rails: `- elsif can?(:appeal, @strike)` (target? && appeal window open).
 	if canAppeal {
 		value := ""
 		if appeal != nil {
@@ -341,7 +340,12 @@ func disputeAppealHTML(strike models.AccountWarning, appeal *models.Appeal, canA
       <div class="actions"><button class="button" type="submit">` + html.EscapeString(settingsT(locale, "disputes.strikes.appeals.submit", "Submit appeal")) + `</button></div>
     </form>`
 	}
-	return ""
+	if appealStrikeWithinTimeFrame(strike.CreatedAt, time.Now().UTC()) {
+		// The appeal window is still open but the viewer is not the strike
+		// target, so there is no form to offer.
+		return ""
+	}
+	return `<p class="hint">` + html.EscapeString(settingsT(locale, "strikes.errors.too_late", "Appeal period has expired.")) + `</p>`
 }
 
 func appealStrikeWithinTimeFrame(strikeCreatedAt time.Time, now time.Time) bool {

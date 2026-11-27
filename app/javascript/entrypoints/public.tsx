@@ -37,6 +37,27 @@ const messages = defineMessages({
   },
 });
 
+window.addEventListener('message', (e: MessageEvent<unknown>) => {
+  const data = (e.data ?? {}) as { type?: unknown; id?: unknown };
+
+  if (data.type !== 'setHeight') {
+    return;
+  }
+
+  ready(() => {
+    window.parent.postMessage(
+      {
+        type: 'setHeight',
+        id: data.id,
+        height: document.documentElement.scrollHeight,
+      },
+      '*',
+    );
+  }).catch((error: unknown) => {
+    console.error(error);
+  });
+});
+
 function loaded() {
   const { messages: localeData } = getLocale();
 
@@ -58,6 +79,7 @@ function loaded() {
 
   const timeFormat = new Intl.DateTimeFormat(locale, {
     timeStyle: 'short',
+    hour12: false,
   });
 
   const formatMessage = (
@@ -243,20 +265,12 @@ function loaded() {
 
   Rails.delegate(
     document,
-    'button.status__content__spoiler-link',
+    '.status__content__spoiler-link',
     'click',
     function () {
-      if (!(this instanceof HTMLButtonElement)) return;
-
       const statusEl = this.parentNode?.parentNode;
 
-      if (
-        !(
-          statusEl instanceof HTMLDivElement &&
-          statusEl.classList.contains('.status__content')
-        )
-      )
-        return;
+      if (!(statusEl instanceof HTMLElement)) return false;
 
       if (statusEl.dataset.spoiler === 'expanded') {
         statusEl.dataset.spoiler = 'folded';
@@ -271,21 +285,17 @@ function loaded() {
           locale,
         ).format() as string;
       }
+
+      return false;
     },
   );
 
   document
-    .querySelectorAll<HTMLButtonElement>('button.status__content__spoiler-link')
+    .querySelectorAll<HTMLElement>('.status__content__spoiler-link')
     .forEach((spoilerLink) => {
       const statusEl = spoilerLink.parentNode?.parentNode;
 
-      if (
-        !(
-          statusEl instanceof HTMLDivElement &&
-          statusEl.classList.contains('.status__content')
-        )
-      )
-        return;
+      if (!(statusEl instanceof HTMLElement)) return;
 
       const message =
         statusEl.dataset.spoiler === 'expanded'
@@ -403,42 +413,6 @@ Rails.delegate(document, 'img.custom-emoji', 'mouseout', ({ target }) => {
   if (target instanceof HTMLImageElement && target.dataset.static)
     target.src = target.dataset.static;
 });
-
-const setInputDisabled = (
-  input: HTMLInputElement | HTMLSelectElement,
-  disabled: boolean,
-) => {
-  input.disabled = disabled;
-
-  const wrapper = input.closest('.with_label');
-  if (wrapper) {
-    wrapper.classList.toggle('disabled', input.disabled);
-
-    const hidden =
-      input.type === 'checkbox' &&
-      wrapper.querySelector<HTMLInputElement>('input[type=hidden][value="0"]');
-    if (hidden) {
-      hidden.disabled = input.disabled;
-    }
-  }
-};
-
-Rails.delegate(
-  document,
-  '#account_statuses_cleanup_policy_enabled',
-  'change',
-  ({ target }) => {
-    if (!(target instanceof HTMLInputElement) || !target.form) return;
-
-    target.form
-      .querySelectorAll<HTMLInputElement | HTMLSelectElement>(
-        'input:not([type=hidden], #account_statuses_cleanup_policy_enabled), select',
-      )
-      .forEach((input) => {
-        setInputDisabled(input, !target.checked);
-      });
-  },
-);
 
 // Empty the honeypot fields in JS in case something like an extension
 // automatically filled them.

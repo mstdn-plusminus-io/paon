@@ -23,11 +23,14 @@ func TestEmbedHTMLEscapesURLs(t *testing.T) {
 	if strings.Contains(html, "<bad>") {
 		t.Fatalf("html was not escaped: %s", html)
 	}
-	if !strings.Contains(html, `<blockquote class="mastodon-embed"`) || !strings.Contains(html, `data-embed-url=`) || strings.Contains(html, `<iframe`) {
+	if !strings.Contains(html, `class="mastodon-embed"`) || !strings.Contains(html, `width="400"`) || !strings.Contains(html, `height="0"`) {
 		t.Fatalf("html = %s", html)
 	}
-	if !strings.Contains(html, `data-allowed-prefixes=`) || !strings.Contains(html, ` async src=`) {
+	if !strings.Contains(html, `async="async"`) {
 		t.Fatalf("script missing async: %s", html)
+	}
+	if !strings.HasPrefix(html, `<iframe src="`) || strings.Contains(html, `<blockquote`) || strings.Contains(html, `data-allowed-prefixes`) {
+		t.Fatalf("embed code must keep the iframe format: %s", html)
 	}
 }
 
@@ -44,11 +47,13 @@ func TestEmbedScriptRouteServesMastodonHeightResizer(t *testing.T) {
 	}
 	body := rec.Body.String()
 	for _, want := range []string{
-		`blockquote.mastodon-embed`,
+		`iframe.mastodon-embed`,
 		`data.type !== 'setHeight'`,
 		`iframe.contentWindow.postMessage`,
-		`iframe.contentWindow !== e.source`,
-		`iframe.height = Math.ceil(data.height)`,
+		`iframe.height = data.height`,
+		`iframe.scrolling = 'no'`,
+		// Codes issued in the blockquote format are still expanded.
+		`blockquote.mastodon-embed`,
 		`dataset.paonEmbedInitialized`,
 	} {
 		if !strings.Contains(body, want) {
@@ -72,13 +77,11 @@ func TestStatusEmbedUsesRailsSiteTitleSetting(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{
-		`renderer.EmbedHTML(strconv.FormatInt(status.ID, 10), s.settingStringValue("site_title", s.cfg.Title))`,
-		`c.Response().Header().Del("X-Frame-Options")`,
-	} {
-		if !functionBodyContains(t, src, "statusEmbed", want) {
-			t.Fatalf("statusEmbed missing standalone React boot behavior %q", want)
-		}
+	if !functionBodyContains(t, src, "statusEmbed", `statusEmbedHTMLWithConfig(s.settingStringValue("site_title", s.cfg.Title), s.cfg`) {
+		t.Fatal("statusEmbed must use Rails site_title setting for the embed document title")
+	}
+	if !functionBodyContains(t, src, "statusEmbed", `c.Response().Header().Del("X-Frame-Options")`) {
+		t.Fatal("statusEmbed must stay frameable")
 	}
 }
 

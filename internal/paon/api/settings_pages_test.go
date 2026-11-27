@@ -46,10 +46,19 @@ func TestSettingsNavMatchesRailsNavigationDestinations(t *testing.T) {
 		settingsNavigationHTML("/settings/privacy", "en", options) +
 		settingsNavigationHTML("/settings/export", "en", options) +
 		settingsNavigationHTML("/auth/edit", "en", options) +
-		settingsNavigationHTML("/severed_relationships", "en", options) +
 		settingsNavigationHTML("/admin/follow_recommendations", "en", options) +
-		settingsNavigationHTML("/admin/tags", "en", options) +
-		settingsNavigationHTML("/admin/warning_presets", "en", options)
+		settingsNavigationHTML("/admin/tags", "en", options)
+	// Pages that had no sidebar entry before the 4.3 server contracts stay out
+	// of the sidebar so the existing entries keep their place.
+	for _, absent := range []string{
+		`href="/severed_relationships"`,
+		`href="/admin/disputes/appeals"`,
+		`href="/admin/warning_presets"`,
+	} {
+		if strings.Contains(nav, absent) {
+			t.Fatalf("settings nav gained an entry %s: %s", absent, nav)
+		}
+	}
 	for _, want := range []string{
 		`href="/settings/profile"`,
 		`href="/settings/preferences"`,
@@ -57,7 +66,6 @@ func TestSettingsNavMatchesRailsNavigationDestinations(t *testing.T) {
 		`href="/settings/preferences/notifications"`,
 		`href="/settings/preferences/other"`,
 		`href="/relationships"`,
-		`href="/severed_relationships"`,
 		`href="/filters"`,
 		`href="/statuses_cleanup"`,
 		`href="/auth/edit"`,
@@ -70,10 +78,8 @@ func TestSettingsNavMatchesRailsNavigationDestinations(t *testing.T) {
 		`href="/admin/trends/statuses"`,
 		`href="/admin/follow_recommendations"`,
 		`href="/admin/reports"`,
-		`href="/admin/disputes/appeals"`,
 		`href="/admin/tags"`,
 		`href="/admin/dashboard"`,
-		`href="/admin/warning_presets"`,
 		`href="/asynq"`,
 		`href="/auth/sign_out"`,
 	} {
@@ -83,28 +89,76 @@ func TestSettingsNavMatchesRailsNavigationDestinations(t *testing.T) {
 	}
 }
 
-func TestSettingsNavigationUsesMastodon43PermissionGroups(t *testing.T) {
-	appeals := settingsNavigationHTML("/admin/disputes/appeals", "en", settingsHTMLOptions{Permissions: rolePermissionManageAppeals})
-	if !strings.Contains(appeals, `id="moderation" class="selected"`) || !strings.Contains(appeals, `id="appeals" class="selected simple-navigation-active-leaf"`) {
-		t.Fatalf("appeals permission navigation = %s", appeals)
+func TestSettingsNavigationKeepsPreviousGroupsAndOrder(t *testing.T) {
+	relationships := settingsNavigationHTML("/relationships", "en", settingsHTMLOptions{Functional: true, FunctionalOrMoved: true})
+	if !strings.Contains(relationships, `<li id="relationships" class="selected simple-navigation-active-leaf"><a class="selected" href="/relationships">`) {
+		t.Fatalf("relationships must stay a single leaf entry: %s", relationships)
 	}
-	if strings.Contains(appeals, `id="reports"`) || strings.Contains(appeals, `id="admin"`) {
-		t.Fatalf("appeals-only navigation exposed another permission group: %s", appeals)
+	if strings.Contains(relationships, `id="current_relationships"`) || strings.Contains(relationships, `id="severed_relationships"`) {
+		t.Fatalf("relationships must not gain child entries: %s", relationships)
+	}
+
+	appeals := settingsNavigationHTML("/admin/disputes/appeals", "en", settingsHTMLOptions{Permissions: rolePermissionManageAppeals})
+	if strings.Contains(appeals, `id="moderation"`) || strings.Contains(appeals, `id="appeals"`) {
+		t.Fatalf("appeals-only navigation must not gain a moderation entry: %s", appeals)
 	}
 
 	roles := settingsNavigationHTML("/admin/roles", "en", settingsHTMLOptions{Permissions: rolePermissionManageRoles})
-	if !strings.Contains(roles, `id="admin" class="selected"`) || !strings.Contains(roles, `id="roles" class="selected simple-navigation-active-leaf"`) {
-		t.Fatalf("roles-only navigation = %s", roles)
+	if strings.Contains(roles, `id="admin"`) {
+		t.Fatalf("roles-only navigation must not gain an administration entry: %s", roles)
 	}
 
 	taxonomies := settingsHTMLOptions{Permissions: rolePermissionManageTaxonomies}
-	trends := settingsNavigationHTML("/admin/follow_recommendations", "en", taxonomies)
-	if !strings.Contains(trends, `id="trends" class="selected"`) || !strings.Contains(trends, `id="follow_recommendations" class="selected simple-navigation-active-leaf"`) {
-		t.Fatalf("follow recommendations must be nested under trends: %s", trends)
+	recommendations := settingsNavigationHTML("/admin/follow_recommendations", "en", taxonomies)
+	if !strings.Contains(recommendations, `id="moderation" class="selected"`) || !strings.Contains(recommendations, `id="follow_recommendations" class="selected simple-navigation-active-leaf"`) {
+		t.Fatalf("follow recommendations must be nested under moderation: %s", recommendations)
 	}
-	moderation := settingsNavigationHTML("/admin/tags", "en", taxonomies)
-	if !strings.Contains(moderation, `id="moderation" class="selected"`) || !strings.Contains(moderation, `id="moderated_tags" class="selected simple-navigation-active-leaf"`) {
-		t.Fatalf("hashtag moderation must be nested under moderation: %s", moderation)
+	if strings.Contains(recommendations, `id="trends" class="selected"`) {
+		t.Fatalf("follow recommendations must not highlight trends: %s", recommendations)
+	}
+
+	trends := settingsNavigationHTML("/admin/trends/statuses", "en", taxonomies)
+	if strings.Contains(trends, `id="follow_recommendations"`) {
+		t.Fatalf("trends must only list posts, hashtags and links: %s", trends)
+	}
+	tag := settingsNavigationHTML("/admin/tags/5", "en", taxonomies)
+	if !strings.Contains(tag, `id="trends" class="selected"`) || strings.Contains(tag, `id="moderation" class="selected"`) {
+		t.Fatalf("hashtag detail pages must keep highlighting trends: %s", tag)
+	}
+
+	all := settingsHTMLOptions{Permissions: rolePermissionsAll}
+	moderation := settingsNavigationHTML("/admin/reports", "en", all)
+	moderationOrder := []string{`id="reports"`, `id="accounts"`, `id="invites"`, `id="follow_recommendations"`, `id="instances"`, `id="email_domain_blocks"`, `id="ip_blocks"`, `id="action_logs"`, `id="moderated_tags"`}
+	assertSettingsNavigationOrder(t, moderation, moderationOrder)
+	admin := settingsNavigationHTML("/admin/dashboard", "en", all)
+	assertSettingsNavigationOrder(t, admin, []string{`id="dashboard"`, `id="settings"`, `id="rules"`, `id="roles"`, `id="announcements"`, `id="custom_emojis"`, `id="webhooks"`, `id="relays"`})
+	if strings.Contains(admin, `id="warning_presets"`) {
+		t.Fatalf("administration must not gain a warning presets entry: %s", admin)
+	}
+
+	// The hashtag index is the only added entry; it is appended last and only
+	// its own path selects it.
+	tags := settingsNavigationHTML("/admin/tags", "en", taxonomies)
+	if !strings.Contains(tags, `id="moderation" class="selected"`) || !strings.Contains(tags, `id="moderated_tags" class="selected simple-navigation-active-leaf"`) {
+		t.Fatalf("hashtag index must be reachable from moderation: %s", tags)
+	}
+	if strings.Contains(tags, `id="trends" class="selected"`) {
+		t.Fatalf("hashtag index must not highlight trends: %s", tags)
+	}
+}
+
+func assertSettingsNavigationOrder(t *testing.T, nav string, ids []string) {
+	t.Helper()
+	last := -1
+	for _, id := range ids {
+		index := strings.Index(nav, id)
+		if index < 0 {
+			t.Fatalf("settings nav missing %s: %s", id, nav)
+		}
+		if index < last {
+			t.Fatalf("settings nav entry %s is out of order: %s", id, nav)
+		}
+		last = index
 	}
 }
 

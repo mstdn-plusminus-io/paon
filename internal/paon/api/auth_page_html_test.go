@@ -130,7 +130,7 @@ func TestSetAppAssetsUsesManifestResolvedPathsForServerRenderedHTML(t *testing.T
 		`src="/packs/js/public-hash.js"`,
 		`src="/packs/media/images/logo-symbol-wordmark-hash.svg"`,
 		`class="logo logo--wordmark"`,
-		`class="app-body lighter theme-system no-reduce-motion"`,
+		`class="app-body lighter theme-default no-reduce-motion"`,
 	} {
 		if !strings.Contains(shell, want) {
 			t.Fatalf("authShellHTML missing manifest path %q\nhtml=%s", want, shell)

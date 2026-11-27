@@ -70,6 +70,11 @@ func TestVerificationSettingsHTMLIncludesAuthorAttributionControls(t *testing.T)
 			t.Fatalf("verification settings missing %q: %s", want, body)
 		}
 	}
+	// The link verification block keeps its plain wrapper without a heading;
+	// only the author attribution form is a separate titled section.
+	if !strings.Contains(body, `<div class="simple_form">`) || strings.Contains(body, `<section class="simple_form form-section">`) || strings.Contains(body, "Website verification") {
+		t.Fatalf("verification block must keep its original wrapper: %s", body)
+	}
 }
 
 func TestSettingsVerificationRequiresWebAuthentication(t *testing.T) {

@@ -440,5 +440,5 @@ func adminSiteUploadPreviewDeleteHTML(id int64, imageURL string, locale string) 
 	// Rails renders this as `link_to ..., data: { method: :delete }` inside the
 	// settings form; a nested <form> would close the outer settings form early.
 	return `<img src="` + html.EscapeString(imageURL) + `" class="fields-group__thumbnail" alt="">
-    <a class="link-button link-button--destructive" data-method="delete" href="/admin/site_uploads/` + strconv.FormatInt(id, 10) + `"><i class="fa fa-trash fa-fw"></i> ` + html.EscapeString(adminT(locale, "admin.site_uploads.delete", "Delete uploaded file")) + `</a>`
+    <a class="link-button link-button--destructive" data-method="delete" href="/admin/site_uploads/` + strconv.FormatInt(id, 10) + `">` + html.EscapeString(adminT(locale, "admin.site_uploads.delete", "Delete")) + `</a>`
 }

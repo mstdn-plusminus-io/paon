@@ -38,12 +38,16 @@ func TestValidateAdminAppearanceSettingsRejectsInvalidTheme(t *testing.T) {
 	}
 }
 
-func TestAdminThemeSettingFallsBackToSystem(t *testing.T) {
+func TestAdminThemeSettingFallsBackToDefault(t *testing.T) {
 	if got := adminThemeSetting("mastodon-light"); got != "mastodon-light" {
 		t.Fatalf("theme = %q", got)
 	}
-	if got := adminThemeSetting("not-real"); got != "system" {
-		t.Fatalf("theme = %q, want system", got)
+	if got := adminThemeSetting("not-real"); got != "default" {
+		t.Fatalf("theme = %q, want default", got)
+	}
+	// "system" is not offered; a stored value falls back to the default theme.
+	if got := adminThemeSetting("system"); got != "default" {
+		t.Fatalf("theme = %q, want default", got)
 	}
 }
 

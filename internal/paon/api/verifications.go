@@ -140,8 +140,7 @@ func verificationSettingsHTMLWithMessages(s *Server, account models.Account, not
 	}
 	creatorHandle := "@" + account.Username + "@" + firstNonEmpty(s.cfg.LocalDomain, s.cfg.WebDomain)
 	creatorMeta := `<meta name="fediverse:creator" content="` + html.EscapeString(creatorHandle) + `">`
-	body := settingsInlineFlashHTML(notice, errorText) + `<section class="simple_form form-section">
-    <h3>` + html.EscapeString(settingsT(loc, "verification.website_verification", "Website verification")) + `</h3>
+	body := settingsInlineFlashHTML(notice, errorText) + `<div class="simple_form">
     <p class="lead">` + hint + `</p>
     <h4>` + html.EscapeString(settingsT(loc, "verification.here_is_how", "Here is how")) + `</h4>
     <p class="lead">` + settingsT(loc, "verification.instructions_html", "Copy this link and place it on the page you want to verify. Then add that page to one of your profile fields.") + `</p>
@@ -149,7 +148,7 @@ func verificationSettingsHTMLWithMessages(s *Server, account models.Account, not
       <div class="input-copy__wrapper"><input type="text" maxlength="999" spellcheck="false" readonly value="` + html.EscapeString(relMe) + `"></div><button type="button">` + html.EscapeString(settingsT(loc, "generic.copy", "Copy")) + `</button>
     </div>
 	<p class="lead">` + extraInstructions + `</p>
-	` + verified.String() + `</section>`
+	` + verified.String() + `</div>`
 	body += `<form class="simple_form edit_account form-section" id="edit_account" method="post" action="/settings/verification"><input type="hidden" name="_method" value="put">
     <h3>` + html.EscapeString(settingsT(loc, "author_attribution.title", "Author attribution")) + `</h3>
     <p class="lead">` + settingsT(loc, "author_attribution.hint_html", "If you write articles outside this server, you can control how you are credited when they are shared here.") + `</p>
@@ -165,8 +164,8 @@ func verificationSettingsHTMLWithMessages(s *Server, account models.Account, not
     <div class="input-copy lead"><div class="input-copy__wrapper"><input type="text" maxlength="999" spellcheck="false" readonly value="` + html.EscapeString(creatorMeta) + `"></div><button type="button">` + html.EscapeString(settingsT(loc, "generic.copy", "Copy")) + `</button></div>
     <p class="lead">` + html.EscapeString(settingsT(loc, "author_attribution.then_instructions", "Then add the publication's domain name below.")) + `</p>`
 	body += settingsBlockTextarea(
-		settingsT(loc, "simple_form.labels.defaults.attribution_domains_as_text", "Websites allowed to credit you"),
-		settingsT(loc, "simple_form.hints.defaults.attribution_domains_as_text", "One per line. Protects from false attributions."),
+		settingsT(loc, "simple_form.labels.account.attribution_domains_as_text", "Websites allowed to credit you"),
+		settingsT(loc, "simple_form.hints.account.attribution_domains_as_text", "One per line. Protects from false attributions."),
 		"account[attribution_domains_as_text]",
 		strings.Join(account.AttributionDomains, "\n"),
 		`rows="4" placeholder="example1.com&#10;example2.com&#10;example3.com" autocapitalize="none" autocorrect="off" spellcheck="false"`,

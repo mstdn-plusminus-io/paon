@@ -145,6 +145,7 @@ func preferencesBoolSettingKeys() map[string]struct{} {
 		"web.crop_images":                     {},
 		"web.trends":                          {},
 		"web.disable_hover_cards":             {},
+		"web.unfollow_modal":                  {},
 		"web.reblog_modal":                    {},
 		"web.delete_modal":                    {},
 		"web.use_blurhash":                    {},

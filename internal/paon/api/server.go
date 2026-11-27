@@ -3174,7 +3174,7 @@ func (s *Server) webAppPermalinkRedirectPath(path string, account *models.Accoun
 	if user != nil && account != nil && !account.MovedToAccountID.Valid {
 		return ""
 	}
-	return s.permalinkRedirectConfirmationPath(path)
+	return s.permalinkRedirectPath(path)
 }
 
 func (s *Server) permalinkRedirectPath(path string) string {
@@ -8264,13 +8264,13 @@ func errorRequestWantsHTML(c *echo.Context) bool {
 }
 
 func htmlErrorPage(status int, message string) string {
-	return errorPageHTML(status, "en", "", "system", message)
+	return errorPageHTML(status, "en", "", "default", message)
 }
 
 func (s *Server) serverErrorPage(c *echo.Context, status int, publicMessage string) string {
 	locale := s.webLocale(c, nil)
 	siteTitle := firstNonEmpty(s.settingStringValue("site_title", s.cfg.Title), s.cfg.Title)
-	theme := adminThemeSetting(s.settingStringValue("theme", "system"))
+	theme := adminThemeSetting(s.settingStringValue("theme", "default"))
 	return errorPageHTML(status, locale, siteTitle, theme, publicMessage)
 }
 

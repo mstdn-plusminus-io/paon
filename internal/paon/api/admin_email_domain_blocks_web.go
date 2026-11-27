@@ -283,7 +283,7 @@ func adminEmailDomainBlocksHTML(rows []models.EmailDomainBlock, notice string, e
 			emailQuery := url.Values{"email": []string{"%@" + row.Domain}}
 			approval := ""
 			if row.AllowWithApproval {
-				approval = ` <span class="positive">` + html.EscapeString(adminT(loc, "admin.email_domain_blocks.allow_with_approval", "Allow with approval")) + `</span>`
+				approval = ` <span class="positive">` + html.EscapeString(adminT(loc, "admin.email_domain_blocks.allow_registrations_with_approval", "Allow registrations with approval")) + `</span>`
 			}
 			body.WriteString(`<div class="batch-table__row"><label class="batch-table__row__select batch-table__row__select--aligned batch-checkbox"><input type="checkbox" name="form_email_domain_block_batch[email_domain_block_ids][]" value="` + strconv.FormatInt(row.ID, 10) + `"></label><div class="batch-table__row__content pending-account"><div class="pending-account__header"><samp><a href="/admin/accounts?` + html.EscapeString(emailQuery.Encode()) + `">` + html.EscapeString(row.Domain) + `</a></samp>` + approval + parent + `</div></div></div>`)
 		}
@@ -340,7 +340,7 @@ func adminEmailDomainBlockFormHTML(form adminEmailDomainBlockForm, errorText str
 	if form.AllowWithApproval {
 		checked = ` checked`
 	}
-	body += `<div class="fields-group"><label class="boolean"><input type="checkbox" name="email_domain_block[allow_with_approval]" value="1"` + checked + `> ` + html.EscapeString(adminT(loc, "simple_form.labels.email_domain_block.allow_with_approval", "Allow registrations but require manual approval")) + `</label></div>`
+	body += `<div class="fields-group"><label class="boolean"><input type="checkbox" name="email_domain_block[allow_with_approval]" value="1"` + checked + `> ` + html.EscapeString(adminT(loc, "admin.email_domain_blocks.allow_registrations_with_approval", "Allow registrations with approval")) + `</label></div>`
 	if form.Resolved {
 		if len(form.OtherDomains) == 0 {
 			body += `<p class="lead">` + html.EscapeString(adminT(loc, "admin.email_domain_blocks.no_mx_records", "No MX records were resolved for this domain. You can still create the parent block.")) + `</p>`

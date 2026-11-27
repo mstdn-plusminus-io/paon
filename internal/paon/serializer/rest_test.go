@@ -1957,6 +1957,7 @@ func TestInitialStateFromConfigOmitsAuthenticatedOnlyMetaForAnonymousUsers(t *te
 	out := InitialStateFromConfig(cfg, nil, "")
 
 	for _, key := range []string{
+		"unfollow_modal",
 		"disable_hover_cards",
 		"boost_modal",
 		"delete_modal",
@@ -2121,6 +2122,7 @@ func TestInitialStateFromConfigIncludesAuthenticatedMetaSettings(t *testing.T) {
 	out := InitialStateFromConfigWithOptions(cfg, &account, "token", InitialStateOptions{User: &user})
 
 	for key, want := range map[string]any{
+		"unfollow_modal":      false,
 		"disable_hover_cards": true,
 		"boost_modal":         true,
 		"delete_modal":        false,
@@ -2148,6 +2150,7 @@ func TestInitialStateFromConfigUsesAuthenticatedMetaDefaults(t *testing.T) {
 	out := InitialStateFromConfigWithOptions(cfg, &account, "token", InitialStateOptions{User: &user})
 
 	for key, want := range map[string]any{
+		"unfollow_modal":      true,
 		"disable_hover_cards": false,
 		"boost_modal":         false,
 		"delete_modal":        true,

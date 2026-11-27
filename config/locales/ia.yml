@@ -1805,7 +1805,6 @@ ia:
     contrast: Mastodon (Alte contrasto)
     default: Mastodon (Obscur)
     mastodon-light: Mastodon (Clar)
-    system: Automatic (usar thema del systema)
   time:
     formats:
       default: "%d %b %Y, %H:%M"

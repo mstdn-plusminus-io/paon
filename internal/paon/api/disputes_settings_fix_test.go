@@ -33,6 +33,9 @@ func TestDisputeStrikeAppealFormOnlyForTargetLikeRailsCanAppeal(t *testing.T) {
 	if strings.Contains(html, `name="appeal[text]"`) {
 		t.Fatalf("expired strike must not render the appeal form: %s", html)
 	}
+	if !strings.Contains(html, `<p class="hint">It is too late to appeal this strike</p>`) {
+		t.Fatalf("expired strike must keep the appeal period hint: %s", html)
+	}
 }
 
 func TestDisputeStrikeHeadingRendersApproveRejectForPendingAppeal(t *testing.T) {
@@ -51,7 +54,7 @@ func TestDisputeStrikeHeadingRendersApproveRejectForPendingAppeal(t *testing.T) 
 	}
 
 	ja := disputeStrikeHTMLWithOptions(strike, pending, "", "", disputeStrikeViewOptions{CanDecideOnAppeals: true}, "ja")
-	if !strings.Contains(ja, "異議申立を承認") || !strings.Contains(ja, "異議申立を却下") {
+	if !strings.Contains(ja, "抗議を承認") || !strings.Contains(ja, "抗議を却下") {
 		t.Fatalf("approve/reject labels must be localized: %s", ja)
 	}
 
