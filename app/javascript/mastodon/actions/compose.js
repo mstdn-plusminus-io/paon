@@ -77,6 +77,7 @@ export const INIT_MEDIA_EDIT_MODAL = 'INIT_MEDIA_EDIT_MODAL';
 
 export const COMPOSE_CHANGE_MEDIA_DESCRIPTION = 'COMPOSE_CHANGE_MEDIA_DESCRIPTION';
 export const COMPOSE_CHANGE_MEDIA_FOCUS       = 'COMPOSE_CHANGE_MEDIA_FOCUS';
+export const COMPOSE_CHANGE_MEDIA_ORDER       = 'COMPOSE_CHANGE_MEDIA_ORDER';
 export const COMPOSE_MAX_MEDIA_ATTACHMENTS = 'COMPOSE_MAX_MEDIA_ATTACHMENTS';
 export const COMPOSE_IMAGE_MATRIX_LIMIT = 'COMPOSE_IMAGE_MATRIX_LIMIT';
 export const COMPOSE_INSTANCE_LIMITS = 'COMPOSE_INSTANCE_LIMITS';
@@ -831,6 +832,12 @@ export function changePollSettings(expiresIn, isMultiple) {
     isMultiple,
   };
 }
+
+export const changeMediaOrder = (a, b) => ({
+  type: COMPOSE_CHANGE_MEDIA_ORDER,
+  a,
+  b,
+});
 
 export function setMaxMediaAttachments(count) {
   return {
