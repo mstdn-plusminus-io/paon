@@ -5728,16 +5728,19 @@ func (s *Server) findQuoteStatusForAccount(account *models.Account, quoteID stri
 	if quoteID == "" {
 		return nil, gorm.ErrRecordNotFound
 	}
+	// Quoting is never refused for the target's visibility or relationships.
+	// Readers of the quoting status load the target through the normal status
+	// API, which decides whether they can see it.
 	quote, err := s.findVisibleStatusForAccount(account, quoteID)
 	if err != nil {
 		return nil, err
 	}
-	allowed, err := s.statusQuoteTargetAllowedForAccount(context.Background(), account, quote)
-	if err != nil {
-		return nil, err
-	}
-	if !allowed {
-		return nil, gorm.ErrRecordNotFound
+	if quote.ReblogOfID.Valid {
+		reblog, err := s.findVisibleStatusForAccount(account, strconv.FormatInt(quote.ReblogOfID.Int64, 10))
+		if err != nil {
+			return nil, err
+		}
+		quote = reblog
 	}
 	return quote, nil
 }

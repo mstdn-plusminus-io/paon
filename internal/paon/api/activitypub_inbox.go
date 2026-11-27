@@ -2051,7 +2051,7 @@ func (s *Server) processActivityPubCreateNote(payload activityPayload, actor *mo
 	}
 	if createdStatusID != 0 {
 		quoteSigner, _ := s.activityPubSignedFetchAccount(actor, deliveredTo, payload.To, payload.CC)
-		s.processActivityPubQuoteBestEffort(context.Background(), createdStatusID, note, payload.ID, actor, quoteSigner)
+		s.processActivityPubQuoteBestEffort(context.Background(), createdStatusID, note, payload.ID, quoteSigner)
 		s.resolveActivityPubThreadBestEffort(status, note, payload.ID)
 		s.fetchActivityPubRepliesBestEffort(status, note, actor)
 		s.meiliIndexStatusBestEffort(context.Background(), createdStatusID)
@@ -2132,7 +2132,7 @@ func (s *Server) addActivityPubDeliveredStatusToHomeFeedBestEffort(ctx context.C
 	_ = s.trimFeedContext(ctx, "home", deliveredTo.ID)
 }
 
-func (s *Server) processActivityPubQuoteBestEffort(ctx context.Context, statusID int64, note activityObject, requestID string, quotingAccount *models.Account, signer *models.Account) {
+func (s *Server) processActivityPubQuoteBestEffort(ctx context.Context, statusID int64, note activityObject, requestID string, signer *models.Account) {
 	if s == nil || s.db == nil || s.quoteStore == nil || statusID == 0 {
 		return
 	}
@@ -2153,10 +2153,6 @@ func (s *Server) processActivityPubQuoteBestEffort(ctx context.Context, statusID
 		quote, err = s.fetchRemoteStatusFromActivityURIForRequestWithSigner(quoteURL, "", requestID, signer)
 	}
 	if err != nil || quote == nil || quote.ID == 0 || quote.ID == statusID {
-		return
-	}
-	allowed, err := s.statusQuoteTargetAllowedForAccount(ctx, quotingAccount, quote)
-	if err != nil || !allowed {
 		return
 	}
 	s.putStatusQuoteMetadataBestEffort(ctx, statusID, quote.ID, quoteURL, s.quoteStatusURL(*quote))

@@ -188,8 +188,7 @@ Paon の `internal/paon/api/activitypub_ld_signature.go` と `activitypub_inbox.
 
 Mastodon の quote authorization advisory は 4.3 以下を quote 非対応として対象外にしている。一方 Paon は `internal/paon/api/status_quotes.go`、ActivityPub inbox、React status/compose に独自 quote を持つため、上流 4.3.21 の「対象外」をそのまま適用できない。
 
-- [ ] reblog/boost を quote target にできないことを API、ActivityPub、Web UI の全入口で保証する。
-- [ ] private/direct/followers-only、blocked/muted、deleted、edited、moved account の quote authorization を再検証する。
+- [x] quote 自体は拒否しない（オーナー決定）。引用は正当な権利であり、引用先の公開範囲や block/mute/domain block を理由に API・ActivityPub inbox で quote を拒否しない。投稿時は投稿者が通常の status 取得で見られる投稿であればよく、boost を指定した場合は移植前どおり boost 元を quote target にする。引用先が見えるかどうかは、閲覧者が Web UI から通常の `GET /api/v1/statuses/:id` で取得できるかどうかで決まる。
 - [ ] quote の original URL、quote ID、fetched remote object を URL/SSRF/署名 policy の例外にしない。
 - [ ] quote を含む status serializer/normalizer を 4.3 型へ port しても Paon 固有 field を落とさない。
 
