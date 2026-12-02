@@ -42,6 +42,18 @@ The former Ruby application, RSpec suite, Sidekiq workers, Rails migrations, and
 - Configurable enable or disable remote media cache like Pleroma
   - `DISABLE_REMOTE_MEDIA_CACHE=true`
 
+## Supported Versions
+
+| Version | Based version    | Supported        |
+| ------- | ---------------- | ---------------- |
+| 7.7.x   | 5.0.x            | Planned          |
+| 7.5.x   | 4.7.x            | Planned          |
+| 7.4.x   | 4.6.6            | Yes, but alpha   |
+| 7.3.x   | 4.5.15           | Yes, but alpha   |
+| 7.2.x   | 4.4.22           | Yes, but alpha   |
+| 7.1.x   | 4.3.23           | Yes, but beta    |
+| 7.0.x   | 4.2.29           | Yes              |
+
 ## Start develop
 
 Before developing, you need to install the following software.
@@ -114,7 +126,7 @@ See [docs/paon-go.md](docs/paon-go.md) for compatibility notes, environment vari
 ## License
 
 ```
-Copyright (C) Paon contributors  
+Copyright (C) Paon contributors
 Copyright (C) 2016-2023 Eugen Rochko & other Mastodon and contributors (see [AUTHORS.md](AUTHORS.md))
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
